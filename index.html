@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>SkyWalk Tour & Travels - Enterprise SaaS CRM v7.0 Final</title>
+  <title>SkyWalk Tour & Travels - Enterprise SaaS CRM v7.3 Final</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -94,7 +94,7 @@
       <div class="text-center mb-4">
         <div class="rounded-3 d-inline-flex align-items-center justify-content-center mb-2" style="width:75px; height:75px; background:var(--accent-blue); color:white; font-size:2rem;"><i class="bi bi-airplane-fill"></i></div>
         <h3 class="fw-extrabold mb-1">SKY WALK CRM</h3>
-        <p class="text-primary fw-bold mb-0" style="font-size: 0.75rem;">ENTERPRISE V7.0 SUITE</p>
+        <p class="text-primary fw-bold mb-0" style="font-size: 0.75rem;">ENTERPRISE V7.3 SUITE</p>
       </div>
       <div class="alert alert-danger d-none py-2 px-3 small rounded-3" id="loginErrorMsg"></div>
       <form id="loginForm" onsubmit="handleLogin(event)">
@@ -110,7 +110,7 @@
     <div class="sidebar no-print">
       <div class="sidebar-brand">
         <span class="bg-primary p-2 rounded-3 text-white"><i class="bi bi-airplane-engines-fill"></i></span>
-        <span>SKY WALK V7.0</span>
+        <span>SKY WALK V7.3</span>
       </div>
       <div class="sidebar-menu">
         <div class="menu-label">CORE MODULES</div>
@@ -179,11 +179,12 @@
       <div id="view-form" class="container-fluid px-4 my-4 app-view" style="display:none;">
         <div class="card shadow-lg border-0 mb-5">
           <div class="card-header d-flex justify-content-between align-items-center py-3">
-            <span class="fw-bold"><i class="bi bi-file-earmark-plus-fill me-2"></i> CREATE QUOTATION / INVOICE</span>
+            <span class="fw-bold"><i class="bi bi-file-earmark-plus-fill me-2"></i> CREATE QUOTATION / INVOICE / ONLY TICKET</span>
             <button class="btn btn-sm btn-outline-light rounded-pill" onclick="switchView('dashboard')">BACK</button>
           </div>
           <div class="card-body p-4 bg-light">
             <form id="quotationForm">
+              <!-- DOCUMENT & DATES DETAILS -->
               <div class="section-card bg-white">
                 <div class="row g-3">
                   <div class="col-12">
@@ -193,10 +194,37 @@
                       <label class="btn btn-outline-danger fw-bold" for="docTypeQuot">QUOTATION</label>
                       <input type="radio" class="btn-check" name="docType" id="docTypeInv" value="INVOICE" onchange="autoGenDocNum()">
                       <label class="btn btn-outline-success fw-bold" for="docTypeInv">INVOICE</label>
+                      <input type="radio" class="btn-check" name="docType" id="docTypeTicket" value="ONLY TICKET QUOTATION" onchange="autoGenDocNum()">
+                      <label class="btn btn-outline-primary fw-bold" for="docTypeTicket">ONLY TICKET</label>
                     </div>
                   </div>
-                  <div class="col-md-6"><label class="form-label small fw-bold">DOC #</label><input type="text" class="form-control fw-bold text-primary" id="docNum" readonly></div>
-                  <div class="col-md-6"><label class="form-label small fw-bold">DATE</label><input type="date" class="form-control" id="quoteDate"></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold">DOC #</label><input type="text" class="form-control fw-bold text-primary" id="docNum" readonly></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold">ISSUE / QUOTE DATE</label><input type="date" class="form-control" id="quoteDate"></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold text-danger">VALID UNTIL (RATE VALIDITY)</label><input type="date" class="form-control border-danger" id="validUntilDate"></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold text-success">TRAVEL DATE</label><input type="date" class="form-control border-success" id="travelDate"></div>
+                </div>
+              </div>
+
+              <!-- AIRLINE & FLIGHT DETAILS -->
+              <div class="section-card bg-white border-primary border-opacity-25">
+                <h6 class="section-title text-primary"><i class="bi bi-airplane-fill me-1"></i> AIRLINE & FLIGHT SELECTION</h6>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold">AIRLINE NAME</label>
+                    <select class="form-select" id="airlineName">
+                      <option value="FLY JINNAH">FLY JINNAH</option>
+                      <option value="AIRBLUE">AIRBLUE</option>
+                      <option value="SAUDIA AIRLINES">SAUDIA AIRLINES</option>
+                      <option value="PIA (PAKISTAN INTERNATIONAL AIRLINES)">PIA (PAKISTAN INTERNATIONAL AIRLINES)</option>
+                      <option value="QATAR AIRWAYS">QATAR AIRWAYS</option>
+                      <option value="EMIRATES">EMIRATES</option>
+                      <option value="GULF AIR">GULF AIR</option>
+                      <option value="OMAN AIR">OMAN AIR</option>
+                      <option value="KUWAIT AIRWAYS">KUWAIT AIRWAYS</option>
+                      <option value="OTHER AIRLINE">OTHER AIRLINE</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6"><label class="form-label small fw-bold">FLIGHT ROUTE / SECTOR (E.G. LHE - JED - LHE)</label><input type="text" class="form-control" id="flightRouteSector" value="LAHORE - JEDDAH - LAHORE"></div>
                 </div>
               </div>
 
@@ -224,11 +252,11 @@
 
               <!-- CLIENT & PACKAGE DETAILS -->
               <div class="section-card bg-white">
-                <h6 class="section-title">CLIENT & PACKAGE DETAILS</h6>
+                <h6 class="section-title">CLIENT & PACKAGE / TICKET DETAILS</h6>
                 <div class="row g-3">
                   <div class="col-md-6"><label class="form-label small fw-bold">CLIENT NAME *</label><input type="text" class="form-control" id="clientName" required></div>
                   <div class="col-md-6"><label class="form-label small fw-bold">CONTACT NUMBER (WHATSAPP) *</label><input type="text" class="form-control" id="clientContact" required></div>
-                  <div class="col-md-6"><label class="form-label small fw-bold">PACKAGE TITLE</label><input type="text" class="form-control" id="pkgTitle" value="21 DAYS UMRAH PACKAGE"></div>
+                  <div class="col-md-6"><label class="form-label small fw-bold">PACKAGE TITLE OR TICKET REMARK</label><input type="text" class="form-control" id="pkgTitle" value="21 DAYS UMRAH PACKAGE / AIR TICKET"></div>
                   <div class="col-md-6"><label class="form-label small fw-bold">LEAD STATUS</label>
                     <select class="form-select" id="clientLeadStatus">
                       <option value="HOT LEAD">HOT LEAD</option>
@@ -253,43 +281,44 @@
               <div class="section-card bg-white border-primary border-opacity-25">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                   <h6 class="section-title mb-0 text-primary"><i class="bi bi-building-check me-1"></i> HOTEL ACCOMMODATION DETAILS (MAKKAH & MADINAH)</h6>
-                  <button type="button" class="btn btn-sm btn-outline-primary py-1 px-3" onclick="addHotelRow()">+ ADD EXTRA HOTEL</button>
+                  <button type="button" class="btn btn-sm btn-outline-primary py-1 px-3" onclick="addHotelRow()">+ ADD HOTEL</button>
                 </div>
                 <div id="hotelRowsContainer">
-                  <div class="row g-2 mb-2 p-2 rounded bg-light border hotel-item-row">
+                  <div class="row g-2 mb-2 p-2 rounded bg-light border hotel-item-row" id="hotelRow_1">
                     <div class="col-md-2"><label class="form-label small fw-bold">CITY</label><select class="form-select form-select-sm h-city"><option value="MAKKAH" selected>MAKKAH</option><option value="MADINAH">MADINAH</option></select></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">HOTEL NAME</label><input type="text" class="form-control form-control-sm h-name" placeholder="E.G. SWISSOTEL"></div>
-                    <div class="col-md-2"><label class="form-label small fw-bold">DISTANCE</label><input type="text" class="form-control form-control-sm h-dist" placeholder="0 METER"></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">ROOM TYPE</label><select class="form-select form-select-sm h-room"><option value="SHARING">SHARING</option><option value="QUAD BED">QUAD BED</option><option value="TRIPLE BED">TRIPLE BED</option><option value="DOUBLE BED">DOUBLE BED</option></select></div>
+                    <div class="col-md-3"><label class="form-label small fw-bold">HOTEL NAME</label><input type="text" class="form-control form-control-sm h-name" value="SWISSOTEL MAKKAH" placeholder="HOTEL NAME"></div>
+                    <div class="col-md-2"><label class="form-label small fw-bold">DISTANCE</label><input type="text" class="form-control form-control-sm h-dist" value="0 METER" placeholder="DISTANCE"></div>
+                    <div class="col-md-3"><label class="form-label small fw-bold">ROOM TYPE</label><select class="form-select form-select-sm h-room"><option value="SHARING">SHARING</option><option value="QUAD BED" selected>QUAD BED</option><option value="TRIPLE BED">TRIPLE BED</option><option value="DOUBLE BED">DOUBLE BED</option></select></div>
                     <div class="col-md-2"><label class="form-label small fw-bold">NIGHTS</label><input type="number" class="form-control form-control-sm h-nights" value="10" min="1"></div>
                   </div>
-                  <div class="row g-2 mb-2 p-2 rounded bg-light border hotel-item-row">
+                  <div class="row g-2 mb-2 p-2 rounded bg-light border hotel-item-row" id="hotelRow_2">
                     <div class="col-md-2"><label class="form-label small fw-bold">CITY</label><select class="form-select form-select-sm h-city"><option value="MAKKAH">MAKKAH</option><option value="MADINAH" selected>MADINAH</option></select></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">HOTEL NAME</label><input type="text" class="form-control form-control-sm h-name" placeholder="E.G. ANWAR AL MADINAH"></div>
-                    <div class="col-md-2"><label class="form-label small fw-bold">DISTANCE</label><input type="text" class="form-control form-control-sm h-dist" placeholder="50 METER"></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">ROOM TYPE</label><select class="form-select form-select-sm h-room"><option value="SHARING">SHARING</option><option value="QUAD BED">QUAD BED</option><option value="TRIPLE BED">TRIPLE BED</option><option value="DOUBLE BED">DOUBLE BED</option></select></div>
+                    <div class="col-md-3"><label class="form-label small fw-bold">HOTEL NAME</label><input type="text" class="form-control form-control-sm h-name" value="ANWAR AL MADINAH" placeholder="HOTEL NAME"></div>
+                    <div class="col-md-2"><label class="form-label small fw-bold">DISTANCE</label><input type="text" class="form-control form-control-sm h-dist" value="50 METER" placeholder="DISTANCE"></div>
+                    <div class="col-md-3"><label class="form-label small fw-bold">ROOM TYPE</label><select class="form-select form-select-sm h-room"><option value="SHARING">SHARING</option><option value="QUAD BED" selected>QUAD BED</option><option value="TRIPLE BED">TRIPLE BED</option><option value="DOUBLE BED">DOUBLE BED</option></select></div>
                     <div class="col-md-2"><label class="form-label small fw-bold">NIGHTS</label><input type="number" class="form-control form-control-sm h-nights" value="10" min="1"></div>
                   </div>
                 </div>
               </div>
 
-              <!-- TRAVELING ROUTES & PER-ROUTE TRANSPORT SELECTION -->
+              <!-- TRAVELING ROUTES & PER-ROUTE TRANSPORT OPTIONS -->
               <div class="section-card bg-white border-success border-opacity-25">
-                <h6 class="section-title text-success"><i class="bi bi-car-front-fill me-1"></i> TRAVELING ROUTES & PER-ROUTE TRANSPORT SELECTION</h6>
-                <p class="small text-muted mb-3">SELECT THE REQUIRED ROUTES AND SPECIFY THE VEHICLE FOR EACH ROUTE:</p>
+                <h6 class="section-title text-success"><i class="bi bi-car-front-fill me-1"></i> TRAVELING ROUTES & PER-ROUTE TRANSPORT OPTIONS</h6>
+                <p class="small text-muted mb-3">SELECT REQUIRED ROUTES AND SPECIFY THE VEHICLE FOR EACH ROUTE:</p>
                 
                 <div id="transportRoutesContainer">
                   <!-- Route 1 -->
                   <div class="row g-2 mb-2 align-items-center p-2 rounded bg-light border route-item-row">
-                    <div class="col-md-4">
+                    <div class="col-md-5">
                       <div class="form-check">
                         <input class="form-check-input rt-check" type="checkbox" value="JEDDAH AIRPORT TO MAKKAH HOTEL" id="rt_1" checked onchange="toggleRouteTransport(1)">
                         <label class="form-check-label small fw-bold text-dark" for="rt_1">JEDDAH AIRPORT TO MAKKAH HOTEL</label>
                       </div>
                     </div>
-                    <div class="col-md-8">
+                    <div class="col-md-7">
                       <select class="form-select form-select-sm rt-vehicle" id="rt_veh_1">
-                        <option value="PRIVATE CAR (CAMRY / SONATA)">PRIVATE CAR (CAMRY / SONATA)</option>
+                        <option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option>
+                        <option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option>
                         <option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option>
                         <option value="TOYOTA HIACE">TOYOTA HIACE</option>
                         <option value="COASTER">COASTER</option>
@@ -302,15 +331,16 @@
 
                   <!-- Route 2 -->
                   <div class="row g-2 mb-2 align-items-center p-2 rounded bg-light border route-item-row">
-                    <div class="col-md-4">
+                    <div class="col-md-5">
                       <div class="form-check">
                         <input class="form-check-input rt-check" type="checkbox" value="MAKKAH TO MADINAH" id="rt_2" checked onchange="toggleRouteTransport(2)">
                         <label class="form-check-label small fw-bold text-dark" for="rt_2">MAKKAH TO MADINAH</label>
                       </div>
                     </div>
-                    <div class="col-md-8">
+                    <div class="col-md-7">
                       <select class="form-select form-select-sm rt-vehicle" id="rt_veh_2">
-                        <option value="PRIVATE CAR (CAMRY / SONATA)">PRIVATE CAR (CAMRY / SONATA)</option>
+                        <option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option>
+                        <option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option>
                         <option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option>
                         <option value="TOYOTA HIACE">TOYOTA HIACE</option>
                         <option value="COASTER" selected>COASTER</option>
@@ -323,15 +353,16 @@
 
                   <!-- Route 3 -->
                   <div class="row g-2 mb-2 align-items-center p-2 rounded bg-light border route-item-row">
-                    <div class="col-md-4">
+                    <div class="col-md-5">
                       <div class="form-check">
                         <input class="form-check-input rt-check" type="checkbox" value="MADINAH TO MAKKAH" id="rt_3" onchange="toggleRouteTransport(3)">
                         <label class="form-check-label small fw-bold text-dark" for="rt_3">MADINAH TO MAKKAH</label>
                       </div>
                     </div>
-                    <div class="col-md-8">
-                      <select class="form-select form-select-sm rt-vehicle" id="rt_veh_3">
-                        <option value="PRIVATE CAR (CAMRY / SONATA)">PRIVATE CAR (CAMRY / SONATA)</option>
+                    <div class="col-md-7">
+                      <select class="form-select form-select-sm rt-vehicle" id="rt_veh_3" disabled>
+                        <option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option>
+                        <option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option>
                         <option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option>
                         <option value="TOYOTA HIACE">TOYOTA HIACE</option>
                         <option value="COASTER">COASTER</option>
@@ -344,15 +375,16 @@
 
                   <!-- Route 4 -->
                   <div class="row g-2 mb-2 align-items-center p-2 rounded bg-light border route-item-row">
-                    <div class="col-md-4">
+                    <div class="col-md-5">
                       <div class="form-check">
                         <input class="form-check-input rt-check" type="checkbox" value="MADINAH HOTEL TO MADINAH AIRPORT" id="rt_4" onchange="toggleRouteTransport(4)">
                         <label class="form-check-label small fw-bold text-dark" for="rt_4">MADINAH HOTEL TO MADINAH AIRPORT</label>
                       </div>
                     </div>
-                    <div class="col-md-8">
-                      <select class="form-select form-select-sm rt-vehicle" id="rt_veh_4">
-                        <option value="PRIVATE CAR (CAMRY / SONATA)">PRIVATE CAR (CAMRY / SONATA)</option>
+                    <div class="col-md-7">
+                      <select class="form-select form-select-sm rt-vehicle" id="rt_veh_4" disabled>
+                        <option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option>
+                        <option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option>
                         <option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option>
                         <option value="TOYOTA HIACE">TOYOTA HIACE</option>
                         <option value="COASTER">COASTER</option>
@@ -365,15 +397,38 @@
 
                   <!-- Route 5 -->
                   <div class="row g-2 mb-2 align-items-center p-2 rounded bg-light border route-item-row">
-                    <div class="col-md-4">
+                    <div class="col-md-5">
                       <div class="form-check">
-                        <input class="form-check-input rt-check" type="checkbox" value="MAKKAH HOTEL TO JEDDAH AIRPORT" id="rt_5" checked onchange="toggleRouteTransport(5)">
-                        <label class="form-check-label small fw-bold text-dark" for="rt_5">MAKKAH HOTEL TO JEDDAH AIRPORT</label>
+                        <input class="form-check-input rt-check" type="checkbox" value="MADINAH HOTEL TO JEDDAH AIRPORT" id="rt_5" onchange="toggleRouteTransport(5)">
+                        <label class="form-check-label small fw-bold text-dark" for="rt_5">MADINAH HOTEL TO JEDDAH AIRPORT</label>
                       </div>
                     </div>
-                    <div class="col-md-8">
-                      <select class="form-select form-select-sm rt-vehicle" id="rt_veh_5">
-                        <option value="PRIVATE CAR (CAMRY / SONATA)">PRIVATE CAR (CAMRY / SONATA)</option>
+                    <div class="col-md-7">
+                      <select class="form-select form-select-sm rt-vehicle" id="rt_veh_5" disabled>
+                        <option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option>
+                        <option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option>
+                        <option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option>
+                        <option value="TOYOTA HIACE">TOYOTA HIACE</option>
+                        <option value="COASTER">COASTER</option>
+                        <option value="PRIVATE BUS">PRIVATE BUS</option>
+                        <option value="SHARING BUS">SHARING BUS</option>
+                        <option value="GMC LUXURY">GMC LUXURY</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Route 6 -->
+                  <div class="row g-2 mb-2 align-items-center p-2 rounded bg-light border route-item-row">
+                    <div class="col-md-5">
+                      <div class="form-check">
+                        <input class="form-check-input rt-check" type="checkbox" value="MAKKAH HOTEL TO JEDDAH AIRPORT" id="rt_6" checked onchange="toggleRouteTransport(6)">
+                        <label class="form-check-label small fw-bold text-dark" for="rt_6">MAKKAH HOTEL TO JEDDAH AIRPORT</label>
+                      </div>
+                    </div>
+                    <div class="col-md-7">
+                      <select class="form-select form-select-sm rt-vehicle" id="rt_veh_6">
+                        <option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option>
+                        <option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option>
                         <option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option>
                         <option value="TOYOTA HIACE">TOYOTA HIACE</option>
                         <option value="COASTER" selected>COASTER</option>
@@ -579,7 +634,7 @@
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-4">
-          <div class="alert alert-info py-2 px-3 small rounded-3 mb-3" id="compProfileAlert">NOTE: ONLY MAIN ADMINISTRATOR CAN EDIT COMPANY DETAILS AND LOGO.</div>
+          <div class="alert alert-success py-2 px-3 small rounded-3 mb-3">UPDATE COMPANY NAME, CONTACT, EMAIL, ADDRESS AND LOGO BELOW:</div>
           <form id="companyProfileForm">
             <div class="row g-3">
               <div class="col-md-6"><label class="form-label small fw-bold">COMPANY NAME</label><input type="text" class="form-control" id="compName"></div>
@@ -599,7 +654,7 @@
             </div>
             <div class="modal-footer px-0 pb-0 pt-3">
               <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">CLOSE</button>
-              <button type="button" class="btn btn-primary btn-sm px-4" id="saveCompProfileBtn" onclick="saveCompanyProfile()">SAVE COMPANY DETAILS</button>
+              <button type="button" class="btn btn-success btn-sm px-4" onclick="saveCompanyProfile()">SAVE COMPANY DETAILS</button>
             </div>
           </form>
         </div>
@@ -645,10 +700,10 @@
                 <label class="form-label small fw-bold">PAYMENT FOR (CATEGORY) *</label>
                 <select class="form-select form-select-sm fw-bold text-primary" id="vPayCategory">
                   <option value="COMPLETE PACKAGE">COMPLETE PACKAGE</option>
+                  <option value="AIR TICKET">AIR TICKET</option>
                   <option value="HOTEL">HOTEL</option>
                   <option value="VISA">VISA</option>
                   <option value="TRANSPORT">TRANSPORT</option>
-                  <option value="AIR TICKET">AIR TICKET</option>
                   <option value="MISC">MISC</option>
                 </select>
               </div>
@@ -764,7 +819,7 @@
     let currentUser = JSON.parse(sessionStorage.getItem('skywalk_current_user')) || null;
     let formPassengerCount = 0;
     let vendorExpenseRowCount = 0;
-    let extraHotelCount = 0;
+    let extraHotelCount = 2;
 
     function applyUserRolePermissions() {
       const userMgmtSidebarBtn = document.getElementById('sidebarUserMgmtItem');
@@ -861,18 +916,14 @@
 
     function loadCompanyProfileModal() {
       companyProfile = JSON.parse(localStorage.getItem('skywalk_company_profile')) || companyProfile;
-      document.getElementById('compName').value = companyProfile.name;
-      document.getElementById('compContact').value = companyProfile.contact;
-      document.getElementById('compAddress').value = companyProfile.address;
-      document.getElementById('compEmail').value = companyProfile.email;
+      document.getElementById('compName').value = companyProfile.name || '';
+      document.getElementById('compContact').value = companyProfile.contact || '';
+      document.getElementById('compAddress').value = companyProfile.address || '';
+      document.getElementById('compEmail').value = companyProfile.email || '';
       uploadedLogoBase64 = companyProfile.logo || '';
 
       const imgPrev = document.getElementById('compLogoPreview');
       const placeholder = document.getElementById('compLogoPlaceholder');
-      const saveBtn = document.getElementById('saveCompProfileBtn');
-      const alertBox = document.getElementById('compProfileAlert');
-
-      const isAdmin = currentUser && currentUser.role === 'ADMIN';
 
       if(uploadedLogoBase64) {
         imgPrev.src = uploadedLogoBase64;
@@ -881,26 +932,6 @@
       } else {
         imgPrev.style.display = 'none';
         placeholder.style.display = 'inline-block';
-      }
-
-      if(!isAdmin) {
-        document.getElementById('compName').setAttribute('readonly', true);
-        document.getElementById('compContact').setAttribute('readonly', true);
-        document.getElementById('compAddress').setAttribute('readonly', true);
-        document.getElementById('compEmail').setAttribute('readonly', true);
-        document.getElementById('compLogoFile').setAttribute('disabled', true);
-        saveBtn.style.display = 'none';
-        alertBox.className = 'alert alert-warning py-2 px-3 small rounded-3 mb-3';
-        alertBox.innerText = 'READ-ONLY MODE: ONLY MAIN ADMINISTRATOR CAN EDIT COMPANY PROFILE.';
-      } else {
-        document.getElementById('compName').removeAttribute('readonly');
-        document.getElementById('compContact').removeAttribute('readonly');
-        document.getElementById('compAddress').removeAttribute('readonly');
-        document.getElementById('compEmail').removeAttribute('readonly');
-        document.getElementById('compLogoFile').removeAttribute('disabled');
-        saveBtn.style.display = 'inline-block';
-        alertBox.className = 'alert alert-info py-2 px-3 small rounded-3 mb-3';
-        alertBox.innerText = 'ADMIN MODE: YOU CAN EDIT COMPANY ADDRESS, CONTACT AND UPLOAD LOGO.';
       }
     }
 
@@ -921,7 +952,6 @@
     }
 
     function saveCompanyProfile() {
-      if(!currentUser || currentUser.role !== 'ADMIN') { alert("ACCESS DENIED!"); return; }
       companyProfile.name = document.getElementById('compName').value.trim().toUpperCase() || 'SKY WALK TOUR & TRAVELS';
       companyProfile.contact = document.getElementById('compContact').value.trim().toUpperCase() || '';
       companyProfile.address = document.getElementById('compAddress').value.trim().toUpperCase() || '';
@@ -931,7 +961,7 @@
       localStorage.setItem('skywalk_company_profile', JSON.stringify(companyProfile));
       logAudit(`UPDATED COMPANY PROFILE: ${companyProfile.name}`);
       bootstrap.Modal.getInstance(document.getElementById('companyProfileModal')).hide();
-      alert("COMPANY PROFILE UPDATED SUCCESSFULLY!");
+      alert("COMPANY PROFILE & LOGO UPDATED SUCCESSFULLY!");
     }
 
     function toggleTermsBox() {
@@ -978,7 +1008,11 @@
 
     function autoGenDocNum() {
       const isQuot = document.getElementById('docTypeQuot').checked;
-      document.getElementById('docNum').value = (isQuot ? 'SAQ-' : 'SAI-') + (Math.floor(Math.random() * 9000) + 1000);
+      const isInv = document.getElementById('docTypeInv').checked;
+      let prefix = 'SAQ-';
+      if(isInv) prefix = 'SAI-';
+      if(document.getElementById('docTypeTicket').checked) prefix = 'SAT-';
+      document.getElementById('docNum').value = prefix + (Math.floor(Math.random() * 9000) + 1000);
     }
 
     function addVendorExpenseRow() {
@@ -1112,6 +1146,10 @@
       const name = document.getElementById('clientName').value.trim().toUpperCase();
       if(!name) { alert("PLEASE ENTER CLIENT NAME!"); return null; }
 
+      let docType = 'QUOTATION';
+      if(document.getElementById('docTypeInv').checked) docType = 'INVOICE';
+      if(document.getElementById('docTypeTicket').checked) docType = 'ONLY TICKET QUOTATION';
+
       // Collect Hotels
       const hotels = [];
       document.querySelectorAll('.hotel-item-row').forEach(r => {
@@ -1127,9 +1165,9 @@
         }
       });
 
-      // Collect Per-Route Transport
+      // Collect Transport Routes
       const transportRoutes = [];
-      for(let i=1; i<=5; i++) {
+      for(let i=1; i<=6; i++) {
         const chk = document.getElementById(`rt_${i}`);
         if(chk && chk.checked) {
           const routeName = chk.value;
@@ -1171,9 +1209,13 @@
 
       return {
         id: Date.now(),
-        type: document.getElementById('docTypeQuot').checked ? 'QUOTATION' : 'INVOICE',
+        type: docType,
         docNum: document.getElementById('docNum').value,
         date: document.getElementById('quoteDate').value || new Date().toISOString().split('T')[0],
+        validUntilDate: document.getElementById('validUntilDate').value || '-',
+        travelDate: document.getElementById('travelDate').value || '-',
+        airlineName: document.getElementById('airlineName').value,
+        flightRouteSector: document.getElementById('flightRouteSector').value.toUpperCase(),
         name: name,
         contact: document.getElementById('clientContact').value.toUpperCase() || '-',
         pkgTitle: document.getElementById('pkgTitle').value.toUpperCase(),
@@ -1208,7 +1250,9 @@
       companyProfile = JSON.parse(localStorage.getItem('skywalk_company_profile')) || companyProfile;
       let logoHtml = companyProfile.logo ? `<img src="${companyProfile.logo}" style="max-height: 55px; max-width: 180px; object-fit: contain;" class="mb-2">` : '';
       
-      let hotelsHtml = data.hotels.map(h => `
+      let isOnlyTicket = data.type === 'ONLY TICKET QUOTATION';
+
+      let hotelsHtml = isOnlyTicket ? '' : data.hotels.map(h => `
         <tr>
           <td class="fw-bold text-primary">${h.city}</td>
           <td class="fw-bold">${h.name}</td>
@@ -1218,9 +1262,9 @@
         </tr>
       `).join('') || '<tr><td colspan="5" class="text-center text-muted">NO HOTELS</td></tr>';
 
-      let routesHtml = data.transportRoutes.length > 0 
+      let routesHtml = isOnlyTicket ? '' : (data.transportRoutes.length > 0 
         ? data.transportRoutes.map(tr => `<tr><td class="fw-bold">${tr.route}</td><td><span class="badge bg-primary">${tr.vehicle}</span></td></tr>`).join('')
-        : '<tr><td colspan="2" class="text-center text-muted">NO TRANSPORT ROUTES SELECTED</td></tr>';
+        : '<tr><td colspan="2" class="text-center text-muted">NO TRANSPORT ROUTES SELECTED</td></tr>');
 
       let ziyaratList = [];
       if(data.ziyaratMakkah) ziyaratList.push('MAKKAH ZIYARAT');
@@ -1242,7 +1286,9 @@
             <div class="text-end">
               <h4 class="fw-bold text-dark mb-1">${data.type}</h4>
               <p class="fw-bold text-primary mb-0">DOC #: ${data.docNum}</p>
-              <p class="small text-muted mb-0">DATE: ${data.date}</p>
+              <p class="small text-muted mb-0">ISSUE DATE: ${data.date}</p>
+              <p class="small text-danger fw-bold mb-0">VALID UNTIL: ${data.validUntilDate}</p>
+              <p class="small text-success fw-bold mb-0">TRAVEL DATE: ${data.travelDate}</p>
             </div>
           </div>
 
@@ -1253,32 +1299,40 @@
               <p class="mb-0 text-muted">CONTACT: ${data.contact}</p>
             </div>
             <div class="col-6 text-end">
-              <h6 class="fw-bold text-secondary small mb-1">PACKAGE DETAILS:</h6>
+              <h6 class="fw-bold text-secondary small mb-1">${isOnlyTicket ? 'TICKET DETAILS:' : 'PACKAGE DETAILS:'}</h6>
               <p class="fw-bold mb-0">${data.pkgTitle}</p>
+              <p class="text-primary fw-bold mb-0">AIRLINE: ${data.airlineName} (${data.flightRouteSector})</p>
               <p class="mb-0 text-muted">STATUS: ${data.leadStatus}</p>
             </div>
           </div>
 
-          <!-- HOTEL TABLE -->
-          <div class="mb-3">
-            <h6 class="fw-bold text-primary small mb-1">HOTEL ACCOMMODATION DETAILS:</h6>
-            <table class="table table-bordered table-sm mb-0">
-              <thead class="table-light"><tr><th>CITY</th><th>HOTEL NAME</th><th>DISTANCE</th><th>ROOM TYPE</th><th class="text-center">DURATION</th></tr></thead>
-              <tbody>${hotelsHtml}</tbody>
-            </table>
-          </div>
-
-          <!-- PER-ROUTE TRANSPORT TABLE -->
-          <div class="mb-3">
-            <h6 class="fw-bold text-success small mb-1">TRANSPORT ROUTES & VEHICLES:</h6>
-            <table class="table table-bordered table-sm mb-0">
-              <thead class="table-light"><tr><th>TRAVELING ROUTE / SECTOR</th><th>ASSIGNED VEHICLE</th></tr></thead>
-              <tbody>${routesHtml}</tbody>
-            </table>
-            <div class="p-2 border border-top-0 rounded-bottom bg-light">
-              <span class="fw-bold text-danger small">ZIYARAT: </span><span class="fw-bold text-dark small">${ziyaratText}</span>
+          ${!isOnlyTicket ? `
+            <!-- HOTEL TABLE -->
+            <div class="mb-3">
+              <h6 class="fw-bold text-primary small mb-1">HOTEL ACCOMMODATION DETAILS:</h6>
+              <table class="table table-bordered table-sm mb-0">
+                <thead class="table-light"><tr><th>CITY</th><th>HOTEL NAME</th><th>DISTANCE</th><th>ROOM TYPE</th><th class="text-center">DURATION</th></tr></thead>
+                <tbody>${hotelsHtml}</tbody>
+              </table>
             </div>
-          </div>
+
+            <!-- TRANSPORT ROUTES TABLE -->
+            <div class="mb-3">
+              <h6 class="fw-bold text-success small mb-1">TRANSPORT ROUTES & VEHICLES:</h6>
+              <table class="table table-bordered table-sm mb-0">
+                <thead class="table-light"><tr><th>TRAVELING ROUTE / SECTOR</th><th>ASSIGNED VEHICLE</th></tr></thead>
+                <tbody>${routesHtml}</tbody>
+              </table>
+              <div class="p-2 border border-top-0 rounded-bottom bg-light">
+                <span class="fw-bold text-danger small">ZIYARAT: </span><span class="fw-bold text-dark small">${ziyaratText}</span>
+              </div>
+            </div>
+          ` : `
+            <div class="p-3 mb-3 bg-light border rounded-3 text-center">
+              <h5 class="fw-bold text-primary mb-1"><i class="bi bi-airplane-fill me-2"></i> AIR TICKET RESERVATION QUOTATION</h5>
+              <p class="small text-muted mb-0">AIRLINE: ${data.airlineName} | ROUTE: ${data.flightRouteSector} | TRAVEL DATE: ${data.travelDate}</p>
+            </div>
+          `}
 
           <div class="mb-3">
             <h6 class="fw-bold text-secondary small mb-1">PASSENGER DETAILS:</h6>
@@ -1290,12 +1344,12 @@
 
           <div class="row mb-3">
             <div class="col-md-7">
-              <h6 class="fw-bold text-secondary small mb-1">PRICING BREAKDOWN:</h6>
+              <h6 class="fw-bold text-secondary small mb-1">PRICING BREAKDOWN (RATES VALID UNTIL ${data.validUntilDate}):</h6>
               <table class="table table-bordered table-sm mb-0">
                 <tr><td>ADULTS (${data.adults} X PKR ${data.rateAdult.toLocaleString()})</td><td class="text-end fw-bold">PKR ${(data.adults * data.rateAdult).toLocaleString()}</td></tr>
                 <tr><td>CHILDREN (${data.children} X PKR ${data.rateChild.toLocaleString()})</td><td class="text-end fw-bold">PKR ${(data.children * data.rateChild).toLocaleString()}</td></tr>
                 <tr><td>INFANTS (${data.infants} X PKR ${data.rateInfant.toLocaleString()})</td><td class="text-end fw-bold">PKR ${(data.infants * data.rateInfant).toLocaleString()}</td></tr>
-                <tr class="table-success fw-bold"><td>TOTAL PACKAGE AMOUNT</td><td class="text-end">PKR ${data.total.toLocaleString()}</td></tr>
+                <tr class="table-success fw-bold"><td>TOTAL AMOUNT</td><td class="text-end">PKR ${data.total.toLocaleString()}</td></tr>
               </table>
             </div>
             <div class="col-md-5 no-print">
@@ -1336,7 +1390,7 @@
       }
 
       switchView('dashboard');
-      alert(`${data.type} SAVED SUCCESSFULLY!`);
+      alert(`${data.type} SAVED SUCCESSFULLY WITH VALIDITY & TRAVEL DATE!`);
     }
 
     function renderCRM() {
@@ -1360,7 +1414,7 @@
 
       tbody.innerHTML = filtered.map(r => `
         <tr>
-          <td class="ps-3"><span class="badge ${r.type === 'QUOTATION' ? 'bg-danger' : 'bg-success'}">${r.type}</span></td>
+          <td class="ps-3"><span class="badge ${r.type === 'QUOTATION' ? 'bg-danger' : (r.type === 'INVOICE' ? 'bg-success' : 'bg-primary')}">${r.type}</span></td>
           <td class="fw-bold text-primary">${r.docNum}</td>
           <td>${r.date}</td>
           <td class="fw-bold">${r.name}</td>
@@ -1515,6 +1569,16 @@
     }
 
     document.getElementById('quoteDate').valueAsDate = new Date();
+    
+    // Set Default Validity to 3 days ahead, and Travel Date to 7 days ahead
+    let validDate = new Date();
+    validDate.setDate(validDate.getDate() + 3);
+    document.getElementById('validUntilDate').valueAsDate = validDate;
+
+    let travelDate = new Date();
+    travelDate.setDate(travelDate.getDate() + 7);
+    document.getElementById('travelDate').valueAsDate = travelDate;
+
     autoGenDocNum();
     addVendorExpenseRow();
     addFormPassengerRow();
