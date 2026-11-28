@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>SkyWalk Tour & Travels - Enterprise SaaS CRM v7.5 Final</title>
+  <title>SkyWalk Tour & Travels - Enterprise SaaS CRM v7.6 Final</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -81,7 +81,8 @@
     @media print {
       body * { visibility: hidden !important; }
       #printModalBody, #printModalBody * { visibility: visible !important; }
-      #printModalBody { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; }
+      #printModalBody { position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important; margin: 0 !important; padding: 15px !important; background: white !important; z-index: 99999 !important; }
+      .modal, .modal-dialog, .modal-content, .modal-body { position: static !important; overflow: visible !important; border: none !important; box-shadow: none !important; }
       .no-print { display: none !important; }
     }
   </style>
@@ -94,7 +95,7 @@
       <div class="text-center mb-4">
         <div class="rounded-3 d-inline-flex align-items-center justify-content-center mb-2" style="width:75px; height:75px; background:var(--accent-blue); color:white; font-size:2rem;"><i class="bi bi-airplane-fill"></i></div>
         <h3 class="fw-extrabold mb-1">SKY WALK CRM</h3>
-        <p class="text-primary fw-bold mb-0" style="font-size: 0.75rem;">ENTERPRISE V7.5 SUITE</p>
+        <p class="text-primary fw-bold mb-0" style="font-size: 0.75rem;">ENTERPRISE V7.6 SUITE</p>
       </div>
       <div class="alert alert-danger d-none py-2 px-3 small rounded-3" id="loginErrorMsg"></div>
       <form id="loginForm" onsubmit="handleLogin(event)">
@@ -110,7 +111,7 @@
     <div class="sidebar no-print">
       <div class="sidebar-brand">
         <span class="bg-primary p-2 rounded-3 text-white"><i class="bi bi-airplane-engines-fill"></i></span>
-        <span>SKY WALK V7.5</span>
+        <span>SKY WALK V7.6</span>
       </div>
       <div class="sidebar-menu">
         <div class="menu-label">CORE MODULES</div>
@@ -123,7 +124,7 @@
         <a class="sidebar-item" onclick="switchView('daily-report')" id="nav-daily-report"><i class="bi bi-calendar-check-fill fs-5"></i><span>DAILY COLLECTION</span></a>
         
         <div class="menu-label mt-3">ADMINISTRATION & SETTINGS</div>
-        <a class="sidebar-item" onclick="switchView('company-profiles')" id="nav-company-profiles"><i class="bi bi-building-fill fs-5"></i><span>COMPANY PROFILES</span></a>
+        <a class="sidebar-item" id="sidebarCompanyProfileItem" onclick="switchView('company-profiles')"><i class="bi bi-building-fill fs-5"></i><span>COMPANY PROFILE</span></a>
         <a class="sidebar-item" onclick="switchView('audit-logs')" id="nav-audit-logs"><i class="bi bi-journal-text fs-5"></i><span>AUDIT TRAIL LOGS</span></a>
         <a class="sidebar-item" data-bs-toggle="modal" data-bs-target="#currencyModal"><i class="bi bi-currency-exchange fs-5"></i><span>CURRENCY RATES</span></a>
         <a class="sidebar-item" id="sidebarUserMgmtItem" data-bs-toggle="modal" data-bs-target="#userMgmtModal" onclick="renderUsersTable()"><i class="bi bi-people-fill fs-5"></i><span>USER MANAGEMENT</span></a>
@@ -175,22 +176,57 @@
         </div>
       </div>
 
-      <!-- VIEW: COMPANY PROFILES MANAGEMENT -->
+      <!-- VIEW: COMPANY PROFILE MANAGEMENT (ADMIN ONLY) -->
       <div id="view-company-profiles" class="container-fluid px-4 my-4 app-view" style="display:none;">
         <div class="card shadow-lg border-0 mb-5">
           <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
-            <span class="fw-bold"><i class="bi bi-building-fill me-2"></i> MULTI-COMPANY PROFILE MANAGEMENT</span>
-            <div class="d-flex gap-2">
-              <button class="btn btn-sm btn-light text-primary fw-bold py-1 px-3 rounded-pill" onclick="openCompanyModal()">+ ADD NEW COMPANY</button>
-              <button class="btn btn-sm btn-dark py-1 px-3 rounded-pill" onclick="switchView('dashboard')">BACK</button>
-            </div>
+            <span class="fw-bold"><i class="bi bi-building-fill me-2"></i> SKY WALK COMPANY PROFILE & SETTINGS (ADMIN ONLY)</span>
+            <button class="btn btn-sm btn-dark py-1 px-3 rounded-pill" onclick="switchView('dashboard')">BACK</button>
           </div>
           <div class="card-body p-4 bg-light">
-            <div class="table-responsive rounded-3 border bg-white">
-              <table class="table table-bordered table-hover align-middle mb-0" style="font-size: 0.82rem;">
-                <thead class="table-dark text-center"><tr><th>LOGO</th><th>COMPANY NAME</th><th>CONTACT NUMBERS</th><th>EMAIL</th><th>ADDRESS</th><th>ACTIONS</th></tr></thead>
-                <tbody id="companyProfilesTableBody"></tbody>
-              </table>
+            <div class="card p-4 border-0 shadow-sm">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">COMPANY NAME *</label>
+                  <input type="text" class="form-control" id="profCompName" value="SKY WALK TOUR & TRAVELS">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">EMAIL ADDRESS</label>
+                  <input type="text" class="form-control" id="profCompEmail" value="INFO@SKYWALK.PK">
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-bold">OFFICE ADDRESS</label>
+                  <input type="text" class="form-control" id="profCompAddress" value="LGF 56, AASHIANA CENTER, NEAR LIBERTY ROUNDABOUT, GULBERG, LAHORE">
+                </div>
+                
+                <!-- MULTIPLE CONTACTS WITH NAMES -->
+                <div class="col-12">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label small fw-bold mb-0 text-primary">CONTACT NUMBERS WITH PERSON NAME (ADD MULTIPLE)</label>
+                    <button type="button" class="btn btn-sm btn-outline-primary py-1 px-3" onclick="addCompanyContactRow()">+ ADD NUMBER</button>
+                  </div>
+                  <div id="companyContactsContainer" class="p-3 bg-light rounded border">
+                    <!-- Dynamic Contact Rows -->
+                  </div>
+                </div>
+
+                <!-- LOGO UPLOAD -->
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">UPLOAD COMPANY LOGO</label>
+                  <input type="file" class="form-control" id="profCompLogoFile" accept="image/*" onchange="previewCompanyLogo(event)">
+                </div>
+                <div class="col-md-6 text-center">
+                  <label class="form-label small fw-bold d-block">CURRENT LOGO PREVIEW</label>
+                  <div class="p-2 border rounded bg-light d-inline-block" style="min-width: 150px; min-height: 70px;">
+                    <img id="profCompLogoPreview" src="" alt="LOGO" style="max-height: 65px; max-width: 200px; object-fit: contain; display: none;">
+                    <span id="profCompLogoPlaceholder" class="text-muted small">NO LOGO UPLOADED</span>
+                  </div>
+                </div>
+
+                <div class="col-12 mt-4">
+                  <button type="button" class="btn btn-success w-100 py-3 fw-bold shadow" onclick="saveSkyWalkProfile()"><i class="bi bi-check-circle-fill me-2"></i> SAVE COMPANY PROFILE & LOGO</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -205,18 +241,6 @@
           </div>
           <div class="card-body p-4 bg-light">
             <form id="quotationForm">
-              <!-- SELECT ISSUING COMPANY PROFILE -->
-              <div class="section-card bg-white border-primary border-opacity-50">
-                <h6 class="section-title text-primary"><i class="bi bi-building me-1"></i> SELECT ISSUING COMPANY / BRAND</h6>
-                <div class="row g-2">
-                  <div class="col-12">
-                    <select class="form-select fw-bold text-primary" id="selectedCompanyId">
-                      <!-- Populated dynamically -->
-                    </select>
-                  </div>
-                </div>
-              </div>
-
               <!-- DOCUMENT & DATES DETAILS -->
               <div class="section-card bg-white">
                 <div class="row g-3">
@@ -658,41 +682,6 @@
     </div>
   </div>
 
-  <!-- ADD / EDIT COMPANY PROFILE MODAL (ADMIN ONLY) -->
-  <div class="modal fade" id="companyProfileModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content border-0 shadow-lg rounded-4">
-        <div class="modal-header bg-primary text-white py-3">
-          <h5 class="modal-title fs-6 fw-bold"><i class="bi bi-building-fill me-2"></i> ADD / EDIT COMPANY PROFILE</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body p-4">
-          <input type="hidden" id="compEditId">
-          <div class="row g-3">
-            <div class="col-md-6"><label class="form-label small fw-bold">COMPANY NAME *</label><input type="text" class="form-control" id="compName" placeholder="E.G. SKY WALK TOUR & TRAVELS"></div>
-            <div class="col-md-6"><label class="form-label small fw-bold">CONTACT NUMBERS (COMMA SEPARATED)</label><input type="text" class="form-control" id="compContact" placeholder="03014414126, 03211234567"></div>
-            <div class="col-12"><label class="form-label small fw-bold">OFFICE ADDRESS</label><input type="text" class="form-control" id="compAddress" placeholder="LGF 56, AASHIANA CENTER, GULBERG, LAHORE"></div>
-            <div class="col-md-6"><label class="form-label small fw-bold">EMAIL ADDRESS</label><input type="text" class="form-control" id="compEmail" placeholder="INFO@SKYWALK.PK"></div>
-            <div class="col-md-6">
-              <label class="form-label small fw-bold">COMPANY LOGO IMAGE</label>
-              <input type="file" class="form-control form-control-sm" id="compLogoFile" accept="image/*" onchange="previewCompanyLogo(event)">
-            </div>
-            <div class="col-12 text-center my-2">
-              <div class="p-2 border rounded bg-light d-inline-block">
-                <img id="compLogoPreview" src="" alt="LOGO PREVIEW" style="max-height: 70px; max-width: 200px; object-fit: contain; display: none;">
-                <span id="compLogoPlaceholder" class="text-muted small">NO LOGO UPLOADED</span>
-              </div>
-            </div>
-          </div>
-          <div class="modal-footer px-0 pb-0 pt-3">
-            <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">CLOSE</button>
-            <button type="button" class="btn btn-success btn-sm px-4" onclick="saveCompanyProfile()">SAVE COMPANY PROFILE</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- ADD VENDOR MODAL -->
   <div class="modal fade" id="addVendorModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
@@ -839,38 +828,33 @@
     let crmRecords = JSON.parse(localStorage.getItem('skywalk_crm')) || [];
     let auditLogs = JSON.parse(localStorage.getItem('skywalk_audit')) || [];
     
-    // Multi-Company Profiles storage
-    let companyProfiles = JSON.parse(localStorage.getItem('skywalk_company_profiles')) || [
-      {
-        id: 1,
-        name: 'SKY WALK TOUR & TRAVELS',
-        contact: '03014414126, 03211234567',
-        address: 'LGF 56, AASHIANA CENTER, NEAR LIBERTY ROUNDABOUT, GULBERG, LAHORE',
-        email: 'INFO@SKYWALK.PK',
-        logo: ''
-      },
-      {
-        id: 2,
-        name: 'MF TRADERS',
-        contact: '03009876543',
-        address: 'ALLAMA IQBAL TOWN, LAHORE',
-        email: 'INFO@MFTRADERS.PK',
-        logo: ''
-      }
-    ];
+    // Single SkyWalk Profile with Multiple Contacts
+    let skywalkProfile = JSON.parse(localStorage.getItem('skywalk_single_profile')) || {
+      name: 'SKY WALK TOUR & TRAVELS',
+      email: 'INFO@SKYWALK.PK',
+      address: 'LGF 56, AASHIANA CENTER, NEAR LIBERTY ROUNDABOUT, GULBERG, LAHORE',
+      contacts: [
+        { person: 'MUHAMMAD OWAIS', phone: '03014414126' }
+      ],
+      logo: ''
+    };
 
     let currentUser = JSON.parse(sessionStorage.getItem('skywalk_current_user')) || null;
     let formPassengerCount = 0;
     let vendorExpenseRowCount = 0;
     let extraHotelCount = 2;
-    let uploadedLogoBase64 = '';
+    let contactRowCounter = 0;
+    let uploadedLogoBase64 = skywalkProfile.logo || '';
 
     function applyUserRolePermissions() {
       const userMgmtSidebarBtn = document.getElementById('sidebarUserMgmtItem');
+      const compProfSidebarBtn = document.getElementById('sidebarCompanyProfileItem');
       if (currentUser && currentUser.role === 'ADMIN') {
         userMgmtSidebarBtn.style.setProperty('display', 'flex', 'important');
+        compProfSidebarBtn.style.setProperty('display', 'flex', 'important');
       } else {
         userMgmtSidebarBtn.style.setProperty('display', 'none', 'important');
+        compProfSidebarBtn.style.setProperty('display', 'none', 'important');
       }
     }
 
@@ -880,7 +864,6 @@
         document.getElementById('mainAppScreen').style.setProperty('display', 'block', 'important');
         document.getElementById('currentLoggedInUserDisplay').innerText = `${currentUser.username} (${currentUser.role})`;
         applyUserRolePermissions();
-        populateCompanyDropdowns();
         switchView('dashboard');
       });
     }
@@ -900,14 +883,13 @@
       window.scrollTo(0, 0);
 
       if(viewName === 'dashboard') renderCRM();
-      else if(viewName === 'company-profiles') renderCompanyProfilesTable();
+      else if(viewName === 'company-profiles') loadSkyWalkProfileForm();
       else if(viewName === 'kanban') renderKanbanBoard();
       else if(viewName === 'vendors') renderVendorDirectoryTable();
       else if(viewName === 'vault') renderDocumentVault();
       else if(viewName === 'pl-report') renderPLStatement();
       else if(viewName === 'audit-logs') renderAuditLogs();
       else if(viewName === 'daily-report') { document.getElementById('reportDateFilter').valueAsDate = new Date(); renderDailyCollectionReport(); }
-      else if(viewName === 'form') { populateCompanyDropdowns(); }
     }
 
     function handleLogin(e) {
@@ -922,7 +904,6 @@
         document.getElementById('mainAppScreen').style.setProperty('display', 'block', 'important');
         document.getElementById('currentLoggedInUserDisplay').innerText = `${found.username} (${found.role})`;
         applyUserRolePermissions();
-        populateCompanyDropdowns();
         logAudit(`USER LOGGED IN: ${found.username}`);
         switchView('dashboard');
       } else {
@@ -936,66 +917,45 @@
       location.reload();
     }
 
-    function populateCompanyDropdowns() {
-      const select = document.getElementById('selectedCompanyId');
-      if(!select) return;
-      select.innerHTML = companyProfiles.map(cp => `
-        <option value="${cp.id}">${cp.name} (${cp.contact})</option>
-      `).join('');
-    }
+    // --- COMPANY PROFILE FUNCTIONS ---
+    function loadSkyWalkProfileForm() {
+      skywalkProfile = JSON.parse(localStorage.getItem('skywalk_single_profile')) || skywalkProfile;
+      document.getElementById('profCompName').value = skywalkProfile.name || 'SKY WALK TOUR & TRAVELS';
+      document.getElementById('profCompEmail').value = skywalkProfile.email || '';
+      document.getElementById('profCompAddress').value = skywalkProfile.address || '';
+      uploadedLogoBase64 = skywalkProfile.logo || '';
 
-    function renderCompanyProfilesTable() {
-      const tbody = document.getElementById('companyProfilesTableBody');
-      const isAdmin = currentUser && currentUser.role === 'ADMIN';
-
-      tbody.innerHTML = companyProfiles.map(cp => `
-        <tr>
-          <td class="text-center">
-            ${cp.logo ? `<img src="${cp.logo}" style="max-height: 40px; max-width: 80px; object-fit: contain;">` : '<span class="text-muted small">NO LOGO</span>'}
-          </td>
-          <td class="fw-bold text-primary">${cp.name}</td>
-          <td>${cp.contact}</td>
-          <td>${cp.email}</td>
-          <td>${cp.address}</td>
-          <td class="text-center">
-            <button class="btn btn-sm btn-outline-primary py-1 px-2 fw-bold me-1" onclick="editCompanyProfile(${cp.id})">EDIT</button>
-            ${isAdmin && companyProfiles.length > 1 ? `<button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteCompanyProfile(${cp.id})"><i class="bi bi-trash"></i></button>` : ''}
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function openCompanyModal(cpId = null) {
-      document.getElementById('compEditId').value = '';
-      document.getElementById('compName').value = '';
-      document.getElementById('compContact').value = '';
-      document.getElementById('compAddress').value = '';
-      document.getElementById('compEmail').value = '';
-      uploadedLogoBase64 = '';
-      document.getElementById('compLogoPreview').style.display = 'none';
-      document.getElementById('compLogoPlaceholder').style.display = 'inline-block';
-
-      if(cpId) {
-        const cp = companyProfiles.find(x => x.id === cpId);
-        if(cp) {
-          document.getElementById('compEditId').value = cp.id;
-          document.getElementById('compName').value = cp.name;
-          document.getElementById('compContact').value = cp.contact;
-          document.getElementById('compAddress').value = cp.address;
-          document.getElementById('compEmail').value = cp.email;
-          uploadedLogoBase64 = cp.logo || '';
-          if(uploadedLogoBase64) {
-            document.getElementById('compLogoPreview').src = uploadedLogoBase64;
-            document.getElementById('compLogoPreview').style.display = 'inline-block';
-            document.getElementById('compLogoPlaceholder').style.display = 'none';
-          }
-        }
+      const imgPrev = document.getElementById('profCompLogoPreview');
+      const placeholder = document.getElementById('profCompLogoPlaceholder');
+      if(uploadedLogoBase64) {
+        imgPrev.src = uploadedLogoBase64;
+        imgPrev.style.display = 'inline-block';
+        placeholder.style.display = 'none';
+      } else {
+        imgPrev.style.display = 'none';
+        placeholder.style.display = 'inline-block';
       }
-      new bootstrap.Modal(document.getElementById('companyProfileModal')).show();
+
+      const container = document.getElementById('companyContactsContainer');
+      container.innerHTML = '';
+      if(skywalkProfile.contacts && skywalkProfile.contacts.length > 0) {
+        skywalkProfile.contacts.forEach(c => addCompanyContactRow(c.person, c.phone));
+      } else {
+        addCompanyContactRow('MUHAMMAD OWAIS', '03014414126');
+      }
     }
 
-    function editCompanyProfile(id) {
-      openCompanyModal(id);
+    function addCompanyContactRow(person = '', phone = '') {
+      contactRowCounter++;
+      const div = document.createElement('div');
+      div.className = 'row g-2 mb-2 comp-contact-row';
+      div.id = `ccRow_${contactRowCounter}`;
+      div.innerHTML = `
+        <div class="col-md-5"><input type="text" class="form-control form-control-sm cc-person" placeholder="PERSON NAME (E.G. OWAIS)" value="${person}"></div>
+        <div class="col-md-6"><input type="text" class="form-control form-control-sm cc-phone" placeholder="PHONE NUMBER (E.G. 03014414126)" value="${phone}"></div>
+        <div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="document.getElementById('ccRow_${contactRowCounter}').remove()"><i class="bi bi-trash"></i></button></div>
+      `;
+      document.getElementById('companyContactsContainer').appendChild(div);
     }
 
     function previewCompanyLogo(event) {
@@ -1004,8 +964,8 @@
         const reader = new FileReader();
         reader.onload = function(e) {
           uploadedLogoBase64 = e.target.result;
-          const imgPrev = document.getElementById('compLogoPreview');
-          const placeholder = document.getElementById('compLogoPlaceholder');
+          const imgPrev = document.getElementById('profCompLogoPreview');
+          const placeholder = document.getElementById('profCompLogoPlaceholder');
           imgPrev.src = uploadedLogoBase64;
           imgPrev.style.display = 'inline-block';
           placeholder.style.display = 'none';
@@ -1014,55 +974,28 @@
       }
     }
 
-    function saveCompanyProfile() {
-      const id = document.getElementById('compEditId').value;
-      const name = document.getElementById('compName').value.trim().toUpperCase();
-      const contact = document.getElementById('compContact').value.trim().toUpperCase();
-      const address = document.getElementById('compAddress').value.trim().toUpperCase();
-      const email = document.getElementById('compEmail').value.trim().toUpperCase();
-
-      if(!name) { alert("PLEASE ENTER COMPANY NAME!"); return; }
-
-      if(id) {
-        // Edit existing
-        let cp = companyProfiles.find(x => x.id == id);
-        if(cp) {
-          cp.name = name;
-          cp.contact = contact;
-          cp.address = address;
-          cp.email = email;
-          cp.logo = uploadedLogoBase64;
-        }
-      } else {
-        // Add new
-        companyProfiles.push({
-          id: Date.now(),
-          name: name,
-          contact: contact,
-          address: address,
-          email: email,
-          logo: uploadedLogoBase64
-        });
-      }
-
-      localStorage.setItem('skywalk_company_profiles', JSON.stringify(companyProfiles));
-      logAudit(`SAVED COMPANY PROFILE: ${name}`);
-      bootstrap.Modal.getInstance(document.getElementById('companyProfileModal')).hide();
-      renderCompanyProfilesTable();
-      populateCompanyDropdowns();
-      alert("COMPANY PROFILE SAVED SUCCESSFULLY!");
-    }
-
-    function deleteCompanyProfile(id) {
+    function saveSkyWalkProfile() {
       if(!currentUser || currentUser.role !== 'ADMIN') { alert("ACCESS DENIED!"); return; }
-      if(companyProfiles.length <= 1) { alert("YOU MUST KEEP AT LEAST ONE COMPANY PROFILE!"); return; }
-      if(confirm("DELETE THIS COMPANY PROFILE?")) {
-        companyProfiles = companyProfiles.filter(x => x.id !== id);
-        localStorage.setItem('skywalk_company_profiles', JSON.stringify(companyProfiles));
-        renderCompanyProfilesTable();
-        populateCompanyDropdowns();
-        logAudit(`DELETED COMPANY PROFILE ID ${id}`);
-      }
+      const contacts = [];
+      document.querySelectorAll('.comp-contact-row').forEach(r => {
+        const p = r.querySelector('.cc-person').value.trim().toUpperCase();
+        const ph = r.querySelector('.cc-phone').value.trim().toUpperCase();
+        if(p || ph) {
+          contacts.push({ person: p, phone: ph });
+        }
+      });
+
+      skywalkProfile = {
+        name: document.getElementById('profCompName').value.trim().toUpperCase() || 'SKY WALK TOUR & TRAVELS',
+        email: document.getElementById('profCompEmail').value.trim().toUpperCase() || '',
+        address: document.getElementById('profCompAddress').value.trim().toUpperCase() || '',
+        contacts: contacts,
+        logo: uploadedLogoBase64
+      };
+
+      localStorage.setItem('skywalk_single_profile', JSON.stringify(skywalkProfile));
+      logAudit(`UPDATED SKY WALK COMPANY PROFILE`);
+      alert("SKY WALK COMPANY PROFILE & LOGO SAVED SUCCESSFULLY!");
     }
 
     function toggleRouteTransport(id) {
@@ -1277,9 +1210,6 @@
       if(document.getElementById('docTypeInv').checked) docType = 'INVOICE';
       if(document.getElementById('docTypeTicket').checked) docType = 'ONLY TICKET QUOTATION';
 
-      const companyId = document.getElementById('selectedCompanyId').value;
-      const selectedCompany = companyProfiles.find(x => x.id == companyId) || companyProfiles[0];
-
       // Collect Hotels
       const hotels = [];
       document.querySelectorAll('.hotel-item-row').forEach(r => {
@@ -1341,7 +1271,6 @@
         id: Date.now(),
         type: docType,
         docNum: document.getElementById('docNum').value,
-        companyData: selectedCompany,
         date: document.getElementById('quoteDate').value || new Date().toISOString().split('T')[0],
         validUntilDate: document.getElementById('validUntilDate').value || '-',
         travelDate: document.getElementById('travelDate').value || '-',
@@ -1378,9 +1307,12 @@
       const data = collectFormData();
       if(!data) return;
 
-      const comp = data.companyData || companyProfiles[0];
-      let logoHtml = comp.logo ? `<img src="${comp.logo}" style="max-height: 55px; max-width: 180px; object-fit: contain;" class="mb-2">` : '';
+      skywalkProfile = JSON.parse(localStorage.getItem('skywalk_single_profile')) || skywalkProfile;
+      let logoHtml = skywalkProfile.logo ? `<img src="${skywalkProfile.logo}" style="max-height: 60px; max-width: 180px; object-fit: contain;" class="mb-2">` : '';
       
+      let contactLines = (skywalkProfile.contacts || []).map(c => `${c.person ? c.person + ': ' : ''}${c.phone}`).join(' | ');
+      if(!contactLines) contactLines = '03014414126';
+
       let isOnlyTicket = data.type === 'ONLY TICKET QUOTATION';
 
       let hotelsHtml = isOnlyTicket ? '' : data.hotels.map(h => `
@@ -1405,14 +1337,16 @@
       let vendorHtml = data.vendorExpenses.map(ve => `<tr><td>${ve.vendorName}</td><td class="text-end">PKR ${ve.cost.toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="2" class="text-center text-muted">NO VENDOR EXPENSES</td></tr>';
       let paxHtml = data.passengers.map((p, i) => `<tr><td>${i+1}</td><td>${p.name}</td><td>${p.passport}</td><td>${p.expiry}</td></tr>`).join('') || '<tr><td colspan="4" class="text-center text-muted">NO PASSENGERS</td></tr>';
 
-      document.getElementById('printModalBody').innerHTML = `
-        <div class="p-4 border rounded-4 bg-white" style="font-size: 0.85rem;">
+      const modalBody = document.getElementById('printModalBody');
+      modalBody.innerHTML = `
+        <div class="p-4 border rounded-4 bg-white" style="font-size: 0.85rem; color: #000;">
           <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
             <div>
               ${logoHtml}
-              <h3 class="fw-extrabold text-primary mb-1">${comp.name}</h3>
-              <p class="small text-muted mb-0">${comp.address}</p>
-              <p class="small text-muted mb-0">PHONE(S): ${comp.contact} | EMAIL: ${comp.email}</p>
+              <h3 class="fw-extrabold text-primary mb-1">${skywalkProfile.name}</h3>
+              <p class="small text-muted mb-0">${skywalkProfile.address}</p>
+              <p class="small text-dark fw-bold mb-0">${contactLines}</p>
+              <p class="small text-muted mb-0">EMAIL: ${skywalkProfile.email}</p>
             </div>
             <div class="text-end">
               <h4 class="fw-bold text-dark mb-1">${data.type}</h4>
@@ -1504,7 +1438,8 @@
         </div>
       `;
 
-      new bootstrap.Modal(document.getElementById('previewModal')).show();
+      const prevModal = new bootstrap.Modal(document.getElementById('previewModal'));
+      prevModal.show();
     }
 
     function saveRecord() {
