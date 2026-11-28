@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>SkyWalk Tour & Travels - Enterprise SaaS CRM v7.3 Final</title>
+  <title>SkyWalk Tour & Travels - Enterprise SaaS CRM v7.4 Final</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -94,7 +94,7 @@
       <div class="text-center mb-4">
         <div class="rounded-3 d-inline-flex align-items-center justify-content-center mb-2" style="width:75px; height:75px; background:var(--accent-blue); color:white; font-size:2rem;"><i class="bi bi-airplane-fill"></i></div>
         <h3 class="fw-extrabold mb-1">SKY WALK CRM</h3>
-        <p class="text-primary fw-bold mb-0" style="font-size: 0.75rem;">ENTERPRISE V7.3 SUITE</p>
+        <p class="text-primary fw-bold mb-0" style="font-size: 0.75rem;">ENTERPRISE V7.4 SUITE</p>
       </div>
       <div class="alert alert-danger d-none py-2 px-3 small rounded-3" id="loginErrorMsg"></div>
       <form id="loginForm" onsubmit="handleLogin(event)">
@@ -110,7 +110,7 @@
     <div class="sidebar no-print">
       <div class="sidebar-brand">
         <span class="bg-primary p-2 rounded-3 text-white"><i class="bi bi-airplane-engines-fill"></i></span>
-        <span>SKY WALK V7.3</span>
+        <span>SKY WALK V7.4</span>
       </div>
       <div class="sidebar-menu">
         <div class="menu-label">CORE MODULES</div>
@@ -625,16 +625,16 @@
     </div>
   </div>
 
-  <!-- COMPANY PROFILE MODAL -->
+  <!-- COMPANY PROFILE MODAL (RESTRICTED TO ADMIN ONLY) -->
   <div class="modal fade" id="companyProfileModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content border-0 shadow-lg rounded-4">
         <div class="modal-header bg-primary text-white py-3">
-          <h5 class="modal-title fs-6 fw-bold"><i class="bi bi-building-fill me-2"></i> COMPANY PROFILE & SETTINGS</h5>
+          <h5 class="modal-title fs-6 fw-bold"><i class="bi bi-building-fill me-2"></i> COMPANY PROFILE & SETTINGS (ADMIN ONLY)</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-4">
-          <div class="alert alert-success py-2 px-3 small rounded-3 mb-3">UPDATE COMPANY NAME, CONTACT, EMAIL, ADDRESS AND LOGO BELOW:</div>
+          <div class="alert alert-info py-2 px-3 small rounded-3 mb-3" id="compProfileAlert">NOTE: ONLY ADMINISTRATOR CAN EDIT COMPANY DETAILS, CONTACT, EMAIL AND LOGO.</div>
           <form id="companyProfileForm">
             <div class="row g-3">
               <div class="col-md-6"><label class="form-label small fw-bold">COMPANY NAME</label><input type="text" class="form-control" id="compName"></div>
@@ -654,7 +654,7 @@
             </div>
             <div class="modal-footer px-0 pb-0 pt-3">
               <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">CLOSE</button>
-              <button type="button" class="btn btn-success btn-sm px-4" onclick="saveCompanyProfile()">SAVE COMPANY DETAILS</button>
+              <button type="button" class="btn btn-success btn-sm px-4" id="saveCompProfileBtn" onclick="saveCompanyProfile()">SAVE COMPANY DETAILS</button>
             </div>
           </form>
         </div>
@@ -924,6 +924,10 @@
 
       const imgPrev = document.getElementById('compLogoPreview');
       const placeholder = document.getElementById('compLogoPlaceholder');
+      const saveBtn = document.getElementById('saveCompProfileBtn');
+      const alertBox = document.getElementById('compProfileAlert');
+
+      const isAdmin = currentUser && currentUser.role === 'ADMIN';
 
       if(uploadedLogoBase64) {
         imgPrev.src = uploadedLogoBase64;
@@ -932,6 +936,26 @@
       } else {
         imgPrev.style.display = 'none';
         placeholder.style.display = 'inline-block';
+      }
+
+      if(!isAdmin) {
+        document.getElementById('compName').setAttribute('readonly', true);
+        document.getElementById('compContact').setAttribute('readonly', true);
+        document.getElementById('compAddress').setAttribute('readonly', true);
+        document.getElementById('compEmail').setAttribute('readonly', true);
+        document.getElementById('compLogoFile').setAttribute('disabled', true);
+        saveBtn.style.display = 'none';
+        alertBox.className = 'alert alert-warning py-2 px-3 small rounded-3 mb-3';
+        alertBox.innerText = 'READ-ONLY MODE: ONLY ADMINISTRATOR CAN EDIT COMPANY PROFILE.';
+      } else {
+        document.getElementById('compName').removeAttribute('readonly');
+        document.getElementById('compContact').removeAttribute('readonly');
+        document.getElementById('compAddress').removeAttribute('readonly');
+        document.getElementById('compEmail').removeAttribute('readonly');
+        document.getElementById('compLogoFile').removeAttribute('disabled');
+        saveBtn.style.display = 'inline-block';
+        alertBox.className = 'alert alert-info py-2 px-3 small rounded-3 mb-3';
+        alertBox.innerText = 'ADMIN MODE: YOU CAN EDIT COMPANY NAME, NUMBER, EMAIL, ADDRESS AND LOGO.';
       }
     }
 
@@ -952,6 +976,7 @@
     }
 
     function saveCompanyProfile() {
+      if(!currentUser || currentUser.role !== 'ADMIN') { alert("ACCESS DENIED! ONLY ADMIN CAN EDIT COMPANY PROFILE."); return; }
       companyProfile.name = document.getElementById('compName').value.trim().toUpperCase() || 'SKY WALK TOUR & TRAVELS';
       companyProfile.contact = document.getElementById('compContact').value.trim().toUpperCase() || '';
       companyProfile.address = document.getElementById('compAddress').value.trim().toUpperCase() || '';
@@ -961,7 +986,7 @@
       localStorage.setItem('skywalk_company_profile', JSON.stringify(companyProfile));
       logAudit(`UPDATED COMPANY PROFILE: ${companyProfile.name}`);
       bootstrap.Modal.getInstance(document.getElementById('companyProfileModal')).hide();
-      alert("COMPANY PROFILE & LOGO UPDATED SUCCESSFULLY!");
+      alert("COMPANY PROFILE UPDATED SUCCESSFULLY!");
     }
 
     function toggleTermsBox() {
@@ -1390,7 +1415,7 @@
       }
 
       switchView('dashboard');
-      alert(`${data.type} SAVED SUCCESSFULLY WITH VALIDITY & TRAVEL DATE!`);
+      alert(`${data.type} SAVED SUCCESSFULLY!`);
     }
 
     function renderCRM() {
@@ -1570,7 +1595,6 @@
 
     document.getElementById('quoteDate').valueAsDate = new Date();
     
-    // Set Default Validity to 3 days ahead, and Travel Date to 7 days ahead
     let validDate = new Date();
     validDate.setDate(validDate.getDate() + 3);
     document.getElementById('validUntilDate').valueAsDate = validDate;
