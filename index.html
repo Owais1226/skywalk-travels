@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>SkyWalk Tour & Travels - Enterprise SaaS CRM v7.6 Final</title>
+  <title>SkyWalk Tour & Travels - Enterprise SaaS CRM v4.5 Final</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -78,12 +78,53 @@
     .kanban-card { background: #FFFFFF; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.04); border-left: 4px solid #2563EB; cursor: pointer; transition: transform 0.2s; }
     .kanban-card:hover { transform: translateY(-3px); }
 
+    /* FIXED BULLETPROOF PRINT CSS SO PDF IS NEVER BLANK */
     @media print {
-      body * { visibility: hidden !important; }
-      #printModalBody, #printModalBody * { visibility: visible !important; }
-      #printModalBody { position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important; margin: 0 !important; padding: 15px !important; background: white !important; z-index: 99999 !important; }
-      .modal, .modal-dialog, .modal-content, .modal-body { position: static !important; overflow: visible !important; border: none !important; box-shadow: none !important; }
-      .no-print { display: none !important; }
+      @page { margin: 10mm; size: A4 portrait; }
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      #loginScreen, #mainAppScreen, .modal-backdrop, .no-print {
+        display: none !important;
+      }
+      .modal {
+        position: static !important;
+        display: block !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+      }
+      .modal-dialog {
+        position: static !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        transform: none !important;
+      }
+      .modal-content {
+        border: none !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+      }
+      .modal-body {
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #printModalBody {
+        display: block !important;
+        width: 100% !important;
+        color: #000000 !important;
+        background: #FFFFFF !important;
+      }
+      table, tr, td, th, .terms-print-box {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
     }
   </style>
 </head>
@@ -95,12 +136,18 @@
       <div class="text-center mb-4">
         <div class="rounded-3 d-inline-flex align-items-center justify-content-center mb-2" style="width:75px; height:75px; background:var(--accent-blue); color:white; font-size:2rem;"><i class="bi bi-airplane-fill"></i></div>
         <h3 class="fw-extrabold mb-1">SKY WALK CRM</h3>
-        <p class="text-primary fw-bold mb-0" style="font-size: 0.75rem;">ENTERPRISE V7.6 SUITE</p>
+        <p class="text-primary fw-bold mb-0" style="font-size: 0.75rem;">ENTERPRISE V4.5 SUITE</p>
       </div>
       <div class="alert alert-danger d-none py-2 px-3 small rounded-3" id="loginErrorMsg"></div>
-      <form id="loginForm" onsubmit="handleLogin(event)">
-        <div class="mb-3"><label class="form-label small fw-bold">USERNAME</label><input type="text" class="form-control" id="loginUsername" required autocomplete="off"></div>
-        <div class="mb-4"><label class="form-label small fw-bold">PASSWORD</label><input type="password" class="form-control" id="loginPassword" required autocomplete="off"></div>
+      <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="off">
+        <div class="mb-3">
+          <label class="form-label small fw-bold">USERNAME</label>
+          <input type="text" class="form-control" id="loginUsername" name="sw_user_field" required autocomplete="new-password">
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-bold">PASSWORD</label>
+          <input type="password" class="form-control" id="loginPassword" name="sw_pass_field" required autocomplete="new-password">
+        </div>
         <button type="submit" class="btn btn-primary w-100 fw-bold py-3 shadow">LOGIN TO PORTAL</button>
       </form>
     </div>
@@ -111,7 +158,7 @@
     <div class="sidebar no-print">
       <div class="sidebar-brand">
         <span class="bg-primary p-2 rounded-3 text-white"><i class="bi bi-airplane-engines-fill"></i></span>
-        <span>SKY WALK V7.6</span>
+        <span>SKY WALK V4.5</span>
       </div>
       <div class="sidebar-menu">
         <div class="menu-label">CORE MODULES</div>
@@ -129,6 +176,7 @@
         <a class="sidebar-item" data-bs-toggle="modal" data-bs-target="#currencyModal"><i class="bi bi-currency-exchange fs-5"></i><span>CURRENCY RATES</span></a>
         <a class="sidebar-item" id="sidebarUserMgmtItem" data-bs-toggle="modal" data-bs-target="#userMgmtModal" onclick="renderUsersTable()"><i class="bi bi-people-fill fs-5"></i><span>USER MANAGEMENT</span></a>
         <a class="sidebar-item" data-bs-toggle="modal" data-bs-target="#changePasswordModal"><i class="bi bi-key-fill fs-5"></i><span>CHANGE PASSWORD</span></a>
+        <a class="sidebar-item text-warning" id="sidebarBackupItem" data-bs-toggle="modal" data-bs-target="#backupRestoreModal"><i class="bi bi-cloud-arrow-down-fill fs-5"></i><span>BACKUP & RESTORE</span></a>
       </div>
       <div class="sidebar-footer">
         <button class="btn btn-danger btn-sm w-100 fw-bold py-2" onclick="handleLogout()"><i class="bi bi-power me-1"></i> LOGOUT</button>
@@ -138,7 +186,10 @@
     <div class="main-content">
       <div class="top-header no-print">
         <h5 class="fw-extrabold m-0 fs-6" id="headerTitle">DASHBOARD & OVERVIEW</h5>
-        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 py-2 px-3 rounded-pill" id="currentLoggedInUserDisplay">ADMIN</span>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-outline-primary fw-bold py-1 px-3 rounded-pill" data-bs-toggle="modal" data-bs-target="#backupRestoreModal"><i class="bi bi-database-down me-1"></i> BACKUP</button>
+          <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 py-2 px-3 rounded-pill" id="currentLoggedInUserDisplay">ADMIN</span>
+        </div>
       </div>
 
       <!-- VIEW: DASHBOARD -->
@@ -180,7 +231,7 @@
       <div id="view-company-profiles" class="container-fluid px-4 my-4 app-view" style="display:none;">
         <div class="card shadow-lg border-0 mb-5">
           <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
-            <span class="fw-bold"><i class="bi bi-building-fill me-2"></i> SKY WALK COMPANY PROFILE & SETTINGS (ADMIN ONLY)</span>
+            <span class="fw-bold"><i class="bi bi-building-fill me-2"></i> SKY WALK COMPANY PROFILE & DEFAULT TERMS (ADMIN ONLY)</span>
             <button class="btn btn-sm btn-dark py-1 px-3 rounded-pill" onclick="switchView('dashboard')">BACK</button>
           </div>
           <div class="card-body p-4 bg-light">
@@ -205,9 +256,13 @@
                     <label class="form-label small fw-bold mb-0 text-primary">CONTACT NUMBERS WITH PERSON NAME (ADD MULTIPLE)</label>
                     <button type="button" class="btn btn-sm btn-outline-primary py-1 px-3" onclick="addCompanyContactRow()">+ ADD NUMBER</button>
                   </div>
-                  <div id="companyContactsContainer" class="p-3 bg-light rounded border">
-                    <!-- Dynamic Contact Rows -->
-                  </div>
+                  <div id="companyContactsContainer" class="p-3 bg-light rounded border"></div>
+                </div>
+
+                <!-- DEFAULT TERMS & CONDITIONS SAVER -->
+                <div class="col-12">
+                  <label class="form-label small fw-bold text-primary">DEFAULT TERMS & CONDITIONS (AUTO-LOADS IN EVERY QUOTATION / INVOICE)</label>
+                  <textarea class="form-control" id="profDefaultTerms" rows="6" style="font-size: 0.85rem; line-height: 1.5;"></textarea>
                 </div>
 
                 <!-- LOGO UPLOAD -->
@@ -224,7 +279,7 @@
                 </div>
 
                 <div class="col-12 mt-4">
-                  <button type="button" class="btn btn-success w-100 py-3 fw-bold shadow" onclick="saveSkyWalkProfile()"><i class="bi bi-check-circle-fill me-2"></i> SAVE COMPANY PROFILE & LOGO</button>
+                  <button type="button" class="btn btn-success w-100 py-3 fw-bold shadow" onclick="saveSkyWalkProfile()"><i class="bi bi-check-circle-fill me-2"></i> SAVE COMPANY PROFILE, LOGO & DEFAULT TERMS</button>
                 </div>
               </div>
             </div>
@@ -364,136 +419,29 @@
                 <p class="small text-muted mb-3">SELECT REQUIRED ROUTES AND SPECIFY THE VEHICLE FOR EACH ROUTE:</p>
                 
                 <div id="transportRoutesContainer">
-                  <!-- Route 1 -->
                   <div class="row g-2 mb-2 align-items-center p-2 rounded bg-light border route-item-row">
-                    <div class="col-md-5">
-                      <div class="form-check">
-                        <input class="form-check-input rt-check" type="checkbox" value="JEDDAH AIRPORT TO MAKKAH HOTEL" id="rt_1" checked onchange="toggleRouteTransport(1)">
-                        <label class="form-check-label small fw-bold text-dark" for="rt_1">JEDDAH AIRPORT TO MAKKAH HOTEL</label>
-                      </div>
-                    </div>
-                    <div class="col-md-7">
-                      <select class="form-select form-select-sm rt-vehicle" id="rt_veh_1">
-                        <option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option>
-                        <option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option>
-                        <option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option>
-                        <option value="TOYOTA HIACE">TOYOTA HIACE</option>
-                        <option value="COASTER">COASTER</option>
-                        <option value="PRIVATE BUS">PRIVATE BUS</option>
-                        <option value="SHARING BUS">SHARING BUS</option>
-                        <option value="GMC LUXURY">GMC LUXURY</option>
-                      </select>
-                    </div>
+                    <div class="col-md-5"><div class="form-check"><input class="form-check-input rt-check" type="checkbox" value="JEDDAH AIRPORT TO MAKKAH HOTEL" id="rt_1" checked onchange="toggleRouteTransport(1)"><label class="form-check-label small fw-bold text-dark" for="rt_1">JEDDAH AIRPORT TO MAKKAH HOTEL</label></div></div>
+                    <div class="col-md-7"><select class="form-select form-select-sm rt-vehicle" id="rt_veh_1"><option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option><option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option><option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option><option value="TOYOTA HIACE">TOYOTA HIACE</option><option value="COASTER">COASTER</option><option value="PRIVATE BUS">PRIVATE BUS</option><option value="SHARING BUS">SHARING BUS</option><option value="GMC LUXURY">GMC LUXURY</option></select></div>
                   </div>
-
-                  <!-- Route 2 -->
                   <div class="row g-2 mb-2 align-items-center p-2 rounded bg-light border route-item-row">
-                    <div class="col-md-5">
-                      <div class="form-check">
-                        <input class="form-check-input rt-check" type="checkbox" value="MAKKAH TO MADINAH" id="rt_2" checked onchange="toggleRouteTransport(2)">
-                        <label class="form-check-label small fw-bold text-dark" for="rt_2">MAKKAH TO MADINAH</label>
-                      </div>
-                    </div>
-                    <div class="col-md-7">
-                      <select class="form-select form-select-sm rt-vehicle" id="rt_veh_2">
-                        <option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option>
-                        <option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option>
-                        <option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option>
-                        <option value="TOYOTA HIACE">TOYOTA HIACE</option>
-                        <option value="COASTER" selected>COASTER</option>
-                        <option value="PRIVATE BUS">PRIVATE BUS</option>
-                        <option value="SHARING BUS">SHARING BUS</option>
-                        <option value="GMC LUXURY">GMC LUXURY</option>
-                      </select>
-                    </div>
+                    <div class="col-md-5"><div class="form-check"><input class="form-check-input rt-check" type="checkbox" value="MAKKAH TO MADINAH" id="rt_2" checked onchange="toggleRouteTransport(2)"><label class="form-check-label small fw-bold text-dark" for="rt_2">MAKKAH TO MADINAH</label></div></div>
+                    <div class="col-md-7"><select class="form-select form-select-sm rt-vehicle" id="rt_veh_2"><option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option><option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option><option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option><option value="TOYOTA HIACE">TOYOTA HIACE</option><option value="COASTER" selected>COASTER</option><option value="PRIVATE BUS">PRIVATE BUS</option><option value="SHARING BUS">SHARING BUS</option><option value="GMC LUXURY">GMC LUXURY</option></select></div>
                   </div>
-
-                  <!-- Route 3 -->
                   <div class="row g-2 mb-2 align-items-center p-2 rounded bg-light border route-item-row">
-                    <div class="col-md-5">
-                      <div class="form-check">
-                        <input class="form-check-input rt-check" type="checkbox" value="MADINAH TO MAKKAH" id="rt_3" onchange="toggleRouteTransport(3)">
-                        <label class="form-check-label small fw-bold text-dark" for="rt_3">MADINAH TO MAKKAH</label>
-                      </div>
-                    </div>
-                    <div class="col-md-7">
-                      <select class="form-select form-select-sm rt-vehicle" id="rt_veh_3" disabled>
-                        <option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option>
-                        <option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option>
-                        <option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option>
-                        <option value="TOYOTA HIACE">TOYOTA HIACE</option>
-                        <option value="COASTER">COASTER</option>
-                        <option value="PRIVATE BUS">PRIVATE BUS</option>
-                        <option value="SHARING BUS">SHARING BUS</option>
-                        <option value="GMC LUXURY">GMC LUXURY</option>
-                      </select>
-                    </div>
+                    <div class="col-md-5"><div class="form-check"><input class="form-check-input rt-check" type="checkbox" value="MADINAH TO MAKKAH" id="rt_3" onchange="toggleRouteTransport(3)"><label class="form-check-label small fw-bold text-dark" for="rt_3">MADINAH TO MAKKAH</label></div></div>
+                    <div class="col-md-7"><select class="form-select form-select-sm rt-vehicle" id="rt_veh_3" disabled><option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option><option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option><option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option><option value="TOYOTA HIACE">TOYOTA HIACE</option><option value="COASTER">COASTER</option><option value="PRIVATE BUS">PRIVATE BUS</option><option value="SHARING BUS">SHARING BUS</option><option value="GMC LUXURY">GMC LUXURY</option></select></div>
                   </div>
-
-                  <!-- Route 4 -->
                   <div class="row g-2 mb-2 align-items-center p-2 rounded bg-light border route-item-row">
-                    <div class="col-md-5">
-                      <div class="form-check">
-                        <input class="form-check-input rt-check" type="checkbox" value="MADINAH HOTEL TO MADINAH AIRPORT" id="rt_4" onchange="toggleRouteTransport(4)">
-                        <label class="form-check-label small fw-bold text-dark" for="rt_4">MADINAH HOTEL TO MADINAH AIRPORT</label>
-                      </div>
-                    </div>
-                    <div class="col-md-7">
-                      <select class="form-select form-select-sm rt-vehicle" id="rt_veh_4" disabled>
-                        <option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option>
-                        <option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option>
-                        <option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option>
-                        <option value="TOYOTA HIACE">TOYOTA HIACE</option>
-                        <option value="COASTER">COASTER</option>
-                        <option value="PRIVATE BUS">PRIVATE BUS</option>
-                        <option value="SHARING BUS">SHARING BUS</option>
-                        <option value="GMC LUXURY">GMC LUXURY</option>
-                      </select>
-                    </div>
+                    <div class="col-md-5"><div class="form-check"><input class="form-check-input rt-check" type="checkbox" value="MADINAH HOTEL TO MADINAH AIRPORT" id="rt_4" onchange="toggleRouteTransport(4)"><label class="form-check-label small fw-bold text-dark" for="rt_4">MADINAH HOTEL TO MADINAH AIRPORT</label></div></div>
+                    <div class="col-md-7"><select class="form-select form-select-sm rt-vehicle" id="rt_veh_4" disabled><option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option><option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option><option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option><option value="TOYOTA HIACE">TOYOTA HIACE</option><option value="COASTER">COASTER</option><option value="PRIVATE BUS">PRIVATE BUS</option><option value="SHARING BUS">SHARING BUS</option><option value="GMC LUXURY">GMC LUXURY</option></select></div>
                   </div>
-
-                  <!-- Route 5 -->
                   <div class="row g-2 mb-2 align-items-center p-2 rounded bg-light border route-item-row">
-                    <div class="col-md-5">
-                      <div class="form-check">
-                        <input class="form-check-input rt-check" type="checkbox" value="MADINAH HOTEL TO JEDDAH AIRPORT" id="rt_5" onchange="toggleRouteTransport(5)">
-                        <label class="form-check-label small fw-bold text-dark" for="rt_5">MADINAH HOTEL TO JEDDAH AIRPORT</label>
-                      </div>
-                    </div>
-                    <div class="col-md-7">
-                      <select class="form-select form-select-sm rt-vehicle" id="rt_veh_5" disabled>
-                        <option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option>
-                        <option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option>
-                        <option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option>
-                        <option value="TOYOTA HIACE">TOYOTA HIACE</option>
-                        <option value="COASTER">COASTER</option>
-                        <option value="PRIVATE BUS">PRIVATE BUS</option>
-                        <option value="SHARING BUS">SHARING BUS</option>
-                        <option value="GMC LUXURY">GMC LUXURY</option>
-                      </select>
-                    </div>
+                    <div class="col-md-5"><div class="form-check"><input class="form-check-input rt-check" type="checkbox" value="MADINAH HOTEL TO JEDDAH AIRPORT" id="rt_5" onchange="toggleRouteTransport(5)"><label class="form-check-label small fw-bold text-dark" for="rt_5">MADINAH HOTEL TO JEDDAH AIRPORT</label></div></div>
+                    <div class="col-md-7"><select class="form-select form-select-sm rt-vehicle" id="rt_veh_5" disabled><option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option><option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option><option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option><option value="TOYOTA HIACE">TOYOTA HIACE</option><option value="COASTER">COASTER</option><option value="PRIVATE BUS">PRIVATE BUS</option><option value="SHARING BUS">SHARING BUS</option><option value="GMC LUXURY">GMC LUXURY</option></select></div>
                   </div>
-
-                  <!-- Route 6 -->
                   <div class="row g-2 mb-2 align-items-center p-2 rounded bg-light border route-item-row">
-                    <div class="col-md-5">
-                      <div class="form-check">
-                        <input class="form-check-input rt-check" type="checkbox" value="MAKKAH HOTEL TO JEDDAH AIRPORT" id="rt_6" checked onchange="toggleRouteTransport(6)">
-                        <label class="form-check-label small fw-bold text-dark" for="rt_6">MAKKAH HOTEL TO JEDDAH AIRPORT</label>
-                      </div>
-                    </div>
-                    <div class="col-md-7">
-                      <select class="form-select form-select-sm rt-vehicle" id="rt_veh_6">
-                        <option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option>
-                        <option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option>
-                        <option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option>
-                        <option value="TOYOTA HIACE">TOYOTA HIACE</option>
-                        <option value="COASTER" selected>COASTER</option>
-                        <option value="PRIVATE BUS">PRIVATE BUS</option>
-                        <option value="SHARING BUS">SHARING BUS</option>
-                        <option value="GMC LUXURY">GMC LUXURY</option>
-                      </select>
-                    </div>
+                    <div class="col-md-5"><div class="form-check"><input class="form-check-input rt-check" type="checkbox" value="MAKKAH HOTEL TO JEDDAH AIRPORT" id="rt_6" checked onchange="toggleRouteTransport(6)"><label class="form-check-label small fw-bold text-dark" for="rt_6">MAKKAH HOTEL TO JEDDAH AIRPORT</label></div></div>
+                    <div class="col-md-7"><select class="form-select form-select-sm rt-vehicle" id="rt_veh_6"><option value="PRIVATE CAR (CAMRY)">PRIVATE CAR (CAMRY)</option><option value="PRIVATE CAR (SONATA)">PRIVATE CAR (SONATA)</option><option value="TOYOTA STARIA / STAREX">TOYOTA STARIA / STAREX</option><option value="TOYOTA HIACE">TOYOTA HIACE</option><option value="COASTER" selected>COASTER</option><option value="PRIVATE BUS">PRIVATE BUS</option><option value="SHARING BUS">SHARING BUS</option><option value="GMC LUXURY">GMC LUXURY</option></select></div>
                   </div>
                 </div>
 
@@ -501,21 +449,9 @@
                 <div class="p-3 mt-3 bg-warning bg-opacity-10 border border-warning rounded-3">
                   <h6 class="fw-bold text-dark small mb-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i> ZIYARAT INCLUSIONS</h6>
                   <div class="row g-2 align-items-center">
-                    <div class="col-md-3">
-                      <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="ziyaratMakkah" checked>
-                        <label class="form-check-label small fw-bold" for="ziyaratMakkah">MAKKAH ZIYARAT</label>
-                      </div>
-                    </div>
-                    <div class="col-md-3">
-                      <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="ziyaratMadinah" checked>
-                        <label class="form-check-label small fw-bold" for="ziyaratMadinah">MADINAH ZIYARAT</label>
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <input type="text" class="form-control form-control-sm" id="ziyaratNotes" value="WITH EXPERIENCED GUIDE">
-                    </div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="ziyaratMakkah" checked><label class="form-check-label small fw-bold" for="ziyaratMakkah">MAKKAH ZIYARAT</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="ziyaratMadinah" checked><label class="form-check-label small fw-bold" for="ziyaratMadinah">MADINAH ZIYARAT</label></div></div>
+                    <div class="col-md-6"><input type="text" class="form-control form-control-sm" id="ziyaratNotes" value="WITH EXPERIENCED GUIDE"></div>
                   </div>
                 </div>
               </div>
@@ -540,17 +476,19 @@
 
               <!-- TERMS & CONDITIONS -->
               <div class="section-card bg-white border">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                  <h6 class="fw-bold text-dark mb-0"><i class="bi bi-file-text-fill text-primary me-2"></i> TERMS & CONDITIONS</h6>
-                  <button type="button" class="btn btn-sm btn-outline-dark fw-bold py-1 px-3 rounded-pill" onclick="toggleTermsBox()">
-                    <i class="bi bi-eye-slash-fill me-1" id="toggleTermsIcon"></i> <span id="toggleTermsText">HIDE TERMS</span>
-                  </button>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                  <h6 class="fw-bold text-dark mb-0"><i class="bi bi-file-text-fill text-primary me-2"></i> TERMS & CONDITIONS (WILL PRINT ON PDF)</h6>
+                  <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-success fw-bold py-1 px-3 rounded-pill" onclick="saveTermsAsDefault()">
+                      <i class="bi bi-bookmark-check-fill me-1"></i> SAVE AS DEFAULT
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-dark fw-bold py-1 px-3 rounded-pill" onclick="toggleTermsBox()">
+                      <i class="bi bi-eye-slash-fill me-1" id="toggleTermsIcon"></i> <span id="toggleTermsText">HIDE BOX</span>
+                    </button>
+                  </div>
                 </div>
                 <div id="termsContentBox">
-                  <textarea class="form-control" id="termsAndConditionsText" rows="5" style="font-size: 1rem; font-weight: 600; line-height: 1.6;">1. ALL BOOKINGS ARE SUBJECT TO AVAILABILITY AND AIRLINE/HOTEL CONFIRMATION.
-2. VISA FEES AND SERVICE CHARGES ARE NON-REFUNDABLE ONCE SUBMITTED.
-3. 50% ADVANCE PAYMENT IS REQUIRED AT THE TIME OF BOOKING, AND BALANCE BEFORE DEPARTURE.
-4. SKY WALK TOUR & TRAVELS WILL NOT BE RESPONSIBLE FOR ANY FLIGHT DELAYS OR VISA REJECTIONS BY EMBASSY.</textarea>
+                  <textarea class="form-control" id="termsAndConditionsText" rows="6" style="font-size: 0.9rem; font-weight: 600; line-height: 1.6;"></textarea>
                 </div>
               </div>
 
@@ -673,10 +611,36 @@
           <h5 class="modal-title fs-6 fw-bold">DOCUMENT PREVIEW & OFFICIAL PRINT</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <div class="modal-body p-5 bg-white" id="printModalBody"></div>
+        <div class="modal-body p-4 p-md-5 bg-white" id="printModalBody"></div>
         <div class="modal-footer py-2 no-print">
           <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">CLOSE</button>
-          <button type="button" class="btn btn-success btn-sm px-4" onclick="window.print()">PRINT / SAVE PDF</button>
+          <button type="button" class="btn btn-success btn-sm px-4 fw-bold" onclick="triggerOfficialPrint()"><i class="bi bi-printer-fill me-1"></i> PRINT / SAVE PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACKUP & RESTORE MODAL -->
+  <div class="modal fade" id="backupRestoreModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header bg-dark text-white py-3">
+          <h5 class="modal-title fs-6 fw-bold"><i class="bi bi-cloud-arrow-down-fill text-warning me-2"></i> FULL SYSTEM BACKUP & RESTORE</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="p-3 bg-light border rounded-3 mb-4">
+            <h6 class="fw-bold text-primary small mb-1"><i class="bi bi-download me-1"></i> 1. DOWNLOAD FULL BACKUP (.JSON)</h6>
+            <p class="small text-muted mb-3">DOWNLOAD ALL CRM RECORDS, USERS, PASSWORDS, VENDORS, LOGOS & TERMS IN A SINGLE SECURE BACKUP FILE.</p>
+            <button type="button" class="btn btn-primary btn-sm w-100 fw-bold py-2" onclick="downloadFullSystemBackup()">DOWNLOAD BACKUP FILE NOW</button>
+          </div>
+
+          <div class="p-3 bg-warning bg-opacity-10 border border-warning rounded-3">
+            <h6 class="fw-bold text-dark small mb-1"><i class="bi bi-upload me-1"></i> 2. RESTORE / UPLOAD BACKUP FILE</h6>
+            <p class="small text-muted mb-2">SELECT YOUR PREVIOUSLY SAVED `.JSON` BACKUP FILE TO RESTORE ALL DATA & PASSWORDS:</p>
+            <input type="file" class="form-control form-control-sm mb-3" id="restoreBackupFileInput" accept=".json">
+            <button type="button" class="btn btn-success btn-sm w-100 fw-bold py-2" onclick="restoreFullSystemBackup()">UPLOAD & RESTORE SYSTEM DATA</button>
+          </div>
         </div>
       </div>
     </div>
@@ -772,8 +736,8 @@
           <div id="adminUserCreationSection" class="p-3 border rounded-3 bg-light mb-3 d-none">
             <h6 class="fw-bold text-primary mb-2 small">CREATE NEW SYSTEM USER</h6>
             <div class="row g-2">
-              <div class="col-md-4"><label class="form-label small fw-bold">USERNAME</label><input type="text" class="form-control form-control-sm" id="newRegUsername" placeholder="USERNAME"></div>
-              <div class="col-md-4"><label class="form-label small fw-bold">PASSWORD</label><input type="password" class="form-control form-control-sm" id="newRegPassword" placeholder="PASSWORD"></div>
+              <div class="col-md-4"><label class="form-label small fw-bold">USERNAME</label><input type="text" class="form-control form-control-sm" id="newRegUsername" placeholder="USERNAME" autocomplete="off"></div>
+              <div class="col-md-4"><label class="form-label small fw-bold">PASSWORD</label><input type="password" class="form-control form-control-sm" id="newRegPassword" placeholder="PASSWORD" autocomplete="new-password"></div>
               <div class="col-md-4">
                 <label class="form-label small fw-bold">ROLE</label>
                 <select class="form-select form-select-sm" id="newRegRole">
@@ -806,9 +770,9 @@
         </div>
         <div class="modal-body p-4">
           <div class="alert alert-danger d-none py-2 px-3 small rounded-3" id="cpErrorMsg"></div>
-          <div class="mb-3"><label class="form-label small fw-bold">CURRENT PASSWORD</label><input type="password" class="form-control" id="cpOldPass"></div>
-          <div class="mb-3"><label class="form-label small fw-bold">NEW PASSWORD</label><input type="password" class="form-control" id="cpNewPass"></div>
-          <div class="mb-3"><label class="form-label small fw-bold">CONFIRM NEW PASSWORD</label><input type="password" class="form-control" id="cpConfirmPass"></div>
+          <div class="mb-3"><label class="form-label small fw-bold">CURRENT PASSWORD</label><input type="password" class="form-control" id="cpOldPass" autocomplete="new-password"></div>
+          <div class="mb-3"><label class="form-label small fw-bold">NEW PASSWORD</label><input type="password" class="form-control" id="cpNewPass" autocomplete="new-password"></div>
+          <div class="mb-3"><label class="form-label small fw-bold">CONFIRM NEW PASSWORD</label><input type="password" class="form-control" id="cpConfirmPass" autocomplete="new-password"></div>
           <button type="button" class="btn btn-primary btn-sm w-100 fw-bold py-2" onclick="submitPasswordChange()">UPDATE PASSWORD</button>
         </div>
       </div>
@@ -817,6 +781,11 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
+    const DEFAULT_TERMS_TEXT = `1. ALL BOOKINGS ARE SUBJECT TO AVAILABILITY AND AIRLINE/HOTEL CONFIRMATION.
+2. VISA FEES AND SERVICE CHARGES ARE NON-REFUNDABLE ONCE SUBMITTED.
+3. 50% ADVANCE PAYMENT IS REQUIRED AT THE TIME OF BOOKING, AND BALANCE BEFORE DEPARTURE.
+4. SKY WALK TOUR & TRAVELS WILL NOT BE RESPONSIBLE FOR ANY FLIGHT DELAYS OR VISA REJECTIONS BY EMBASSY.`;
+
     let systemUsers = JSON.parse(localStorage.getItem('skywalk_users')) || [
       { username: 'ADMIN', password: '123', role: 'ADMIN' },
       { username: 'STAFF', password: '123', role: 'USER' }
@@ -828,7 +797,6 @@
     let crmRecords = JSON.parse(localStorage.getItem('skywalk_crm')) || [];
     let auditLogs = JSON.parse(localStorage.getItem('skywalk_audit')) || [];
     
-    // Single SkyWalk Profile with Multiple Contacts
     let skywalkProfile = JSON.parse(localStorage.getItem('skywalk_single_profile')) || {
       name: 'SKY WALK TOUR & TRAVELS',
       email: 'INFO@SKYWALK.PK',
@@ -836,7 +804,8 @@
       contacts: [
         { person: 'MUHAMMAD OWAIS', phone: '03014414126' }
       ],
-      logo: ''
+      logo: '',
+      defaultTerms: DEFAULT_TERMS_TEXT
     };
 
     let currentUser = JSON.parse(sessionStorage.getItem('skywalk_current_user')) || null;
@@ -884,6 +853,7 @@
 
       if(viewName === 'dashboard') renderCRM();
       else if(viewName === 'company-profiles') loadSkyWalkProfileForm();
+      else if(viewName === 'form') loadDefaultTermsIntoForm();
       else if(viewName === 'kanban') renderKanbanBoard();
       else if(viewName === 'vendors') renderVendorDirectoryTable();
       else if(viewName === 'vault') renderDocumentVault();
@@ -894,12 +864,15 @@
 
     function handleLogin(e) {
       if(e) e.preventDefault();
+      // ALWAYS READ LATEST USERS FROM LOCALSTORAGE
+      systemUsers = JSON.parse(localStorage.getItem('skywalk_users')) || systemUsers;
       const u = document.getElementById('loginUsername').value.trim().toUpperCase();
       const p = document.getElementById('loginPassword').value.trim();
       let found = systemUsers.find(x => x.username === u && x.password === p);
       if(found) {
         currentUser = found;
         sessionStorage.setItem('skywalk_current_user', JSON.stringify(found));
+        document.getElementById('loginErrorMsg').classList.add('d-none');
         document.getElementById('loginScreen').style.setProperty('display', 'none', 'important');
         document.getElementById('mainAppScreen').style.setProperty('display', 'block', 'important');
         document.getElementById('currentLoggedInUserDisplay').innerText = `${found.username} (${found.role})`;
@@ -907,7 +880,7 @@
         logAudit(`USER LOGGED IN: ${found.username}`);
         switchView('dashboard');
       } else {
-        document.getElementById('loginErrorMsg').innerText = 'INVALID USERNAME OR PASSWORD!';
+        document.getElementById('loginErrorMsg').innerText = 'INVALID USERNAME OR PASSWORD! (CHECK CAPS LOCK OR NEW PASSWORD)';
         document.getElementById('loginErrorMsg').classList.remove('d-none');
       }
     }
@@ -917,12 +890,81 @@
       location.reload();
     }
 
-    // --- COMPANY PROFILE FUNCTIONS ---
+    // --- BACKUP & RESTORE FUNCTIONS ---
+    function downloadFullSystemBackup() {
+      const backupPayload = {
+        app: 'SKYWALK_CRM_V4_5',
+        exportedAt: new Date().toISOString(),
+        users: JSON.parse(localStorage.getItem('skywalk_users')) || systemUsers,
+        vendors: JSON.parse(localStorage.getItem('skywalk_vendors')) || vendorsList,
+        crm: JSON.parse(localStorage.getItem('skywalk_crm')) || crmRecords,
+        audit: JSON.parse(localStorage.getItem('skywalk_audit')) || auditLogs,
+        profile: JSON.parse(localStorage.getItem('skywalk_single_profile')) || skywalkProfile,
+        rates: {
+          sar: document.getElementById('rateSAR').value || '74',
+          usd: document.getElementById('rateUSD').value || '280'
+        }
+      };
+
+      const dataStr = JSON.stringify(backupPayload, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStamp = new Date().toISOString().split('T')[0];
+      a.href = url;
+      a.download = `SkyWalk_CRM_Backup_${dateStamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      logAudit(`EXPORTED FULL SYSTEM BACKUP`);
+    }
+
+    function restoreFullSystemBackup() {
+      const fileInput = document.getElementById('restoreBackupFileInput');
+      if(!fileInput.files || fileInput.files.length === 0) {
+        alert("PLEASE SELECT A .JSON BACKUP FILE FIRST!");
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if(!parsed.users || !parsed.crm) {
+            alert("INVALID BACKUP FILE FORMAT!");
+            return;
+          }
+          if(!confirm("THIS WILL OVERWRITE CURRENT BROWSER DATA WITH THE BACKUP FILE. CONTINUE?")) {
+            return;
+          }
+
+          localStorage.setItem('skywalk_users', JSON.stringify(parsed.users));
+          localStorage.setItem('skywalk_vendors', JSON.stringify(parsed.vendors || []));
+          localStorage.setItem('skywalk_crm', JSON.stringify(parsed.crm || []));
+          localStorage.setItem('skywalk_audit', JSON.stringify(parsed.audit || []));
+          if(parsed.profile) {
+            localStorage.setItem('skywalk_single_profile', JSON.stringify(parsed.profile));
+          }
+
+          alert("SYSTEM DATA & PASSWORDS RESTORED SUCCESSFULLY! RELOADING PORTAL...");
+          sessionStorage.removeItem('skywalk_current_user');
+          location.reload();
+        } catch(err) {
+          alert("ERROR READING BACKUP FILE: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // --- COMPANY PROFILE & TERMS FUNCTIONS ---
     function loadSkyWalkProfileForm() {
       skywalkProfile = JSON.parse(localStorage.getItem('skywalk_single_profile')) || skywalkProfile;
       document.getElementById('profCompName').value = skywalkProfile.name || 'SKY WALK TOUR & TRAVELS';
       document.getElementById('profCompEmail').value = skywalkProfile.email || '';
       document.getElementById('profCompAddress').value = skywalkProfile.address || '';
+      document.getElementById('profDefaultTerms').value = skywalkProfile.defaultTerms || DEFAULT_TERMS_TEXT;
       uploadedLogoBase64 = skywalkProfile.logo || '';
 
       const imgPrev = document.getElementById('profCompLogoPreview');
@@ -943,6 +985,27 @@
       } else {
         addCompanyContactRow('MUHAMMAD OWAIS', '03014414126');
       }
+    }
+
+    function loadDefaultTermsIntoForm() {
+      skywalkProfile = JSON.parse(localStorage.getItem('skywalk_single_profile')) || skywalkProfile;
+      const box = document.getElementById('termsAndConditionsText');
+      if(box && !box.value.trim()) {
+        box.value = skywalkProfile.defaultTerms || DEFAULT_TERMS_TEXT;
+      }
+    }
+
+    function saveTermsAsDefault() {
+      const currentTerms = document.getElementById('termsAndConditionsText').value.trim().toUpperCase();
+      if(!currentTerms) {
+        alert("TERMS & CONDITIONS BOX IS EMPTY!");
+        return;
+      }
+      skywalkProfile = JSON.parse(localStorage.getItem('skywalk_single_profile')) || skywalkProfile;
+      skywalkProfile.defaultTerms = currentTerms;
+      localStorage.setItem('skywalk_single_profile', JSON.stringify(skywalkProfile));
+      logAudit(`UPDATED DEFAULT TERMS & CONDITIONS`);
+      alert("THESE TERMS & CONDITIONS ARE NOW SAVED AS DEFAULT FOR ALL FUTURE DOCUMENTS!");
     }
 
     function addCompanyContactRow(person = '', phone = '') {
@@ -985,17 +1048,21 @@
         }
       });
 
+      const defTerms = document.getElementById('profDefaultTerms').value.trim().toUpperCase() || DEFAULT_TERMS_TEXT;
+
       skywalkProfile = {
         name: document.getElementById('profCompName').value.trim().toUpperCase() || 'SKY WALK TOUR & TRAVELS',
         email: document.getElementById('profCompEmail').value.trim().toUpperCase() || '',
         address: document.getElementById('profCompAddress').value.trim().toUpperCase() || '',
         contacts: contacts,
-        logo: uploadedLogoBase64
+        logo: uploadedLogoBase64,
+        defaultTerms: defTerms
       };
 
       localStorage.setItem('skywalk_single_profile', JSON.stringify(skywalkProfile));
+      document.getElementById('termsAndConditionsText').value = defTerms;
       logAudit(`UPDATED SKY WALK COMPANY PROFILE`);
-      alert("SKY WALK COMPANY PROFILE & LOGO SAVED SUCCESSFULLY!");
+      alert("SKY WALK COMPANY PROFILE, LOGO & DEFAULT TERMS SAVED SUCCESSFULLY!");
     }
 
     function toggleRouteTransport(id) {
@@ -1030,11 +1097,11 @@
       const icon = document.getElementById('toggleTermsIcon');
       if(box.style.display === 'none') {
         box.style.display = 'block';
-        text.innerText = 'HIDE TERMS';
+        text.innerText = 'HIDE BOX';
         icon.className = 'bi bi-eye-slash-fill me-1';
       } else {
         box.style.display = 'none';
-        text.innerText = 'SHOW TERMS';
+        text.innerText = 'SHOW BOX';
         icon.className = 'bi bi-eye-fill me-1';
       }
     }
@@ -1067,7 +1134,6 @@
     }
 
     function autoGenDocNum() {
-      const isQuot = document.getElementById('docTypeQuot').checked;
       const isInv = document.getElementById('docTypeInv').checked;
       let prefix = 'SAQ-';
       if(isInv) prefix = 'SAI-';
@@ -1202,6 +1268,15 @@
       document.getElementById('formPassengersContainer').appendChild(div);
     }
 
+    function escapeHtmlSafe(str) {
+      return (str || '')
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
     function collectFormData() {
       const name = document.getElementById('clientName').value.trim().toUpperCase();
       if(!name) { alert("PLEASE ENTER CLIENT NAME!"); return null; }
@@ -1210,7 +1285,6 @@
       if(document.getElementById('docTypeInv').checked) docType = 'INVOICE';
       if(document.getElementById('docTypeTicket').checked) docType = 'ONLY TICKET QUOTATION';
 
-      // Collect Hotels
       const hotels = [];
       document.querySelectorAll('.hotel-item-row').forEach(r => {
         const hName = r.querySelector('.h-name').value.trim().toUpperCase();
@@ -1225,7 +1299,6 @@
         }
       });
 
-      // Collect Transport Routes
       const transportRoutes = [];
       for(let i=1; i<=6; i++) {
         const chk = document.getElementById(`rt_${i}`);
@@ -1240,7 +1313,6 @@
       const ziyaratMadinah = document.getElementById('ziyaratMadinah').checked;
       const ziyaratNotes = document.getElementById('ziyaratNotes').value.trim().toUpperCase();
 
-      // Collect Vendor Expenses
       let totalExp = 0;
       const vendorExpenses = [];
       document.querySelectorAll('.vendor-expense-row').forEach(r => {
@@ -1250,7 +1322,6 @@
         totalExp += c;
       });
 
-      // Collect Passengers
       const passengers = [];
       let expiringSoonCount = 0;
       document.querySelectorAll('.form-pax-item').forEach(r => {
@@ -1265,7 +1336,7 @@
       });
 
       const total = parseFloat(document.getElementById('totalAmount').value) || 0;
-      const termsText = document.getElementById('termsAndConditionsText').value.trim();
+      const termsText = document.getElementById('termsAndConditionsText').value.trim().toUpperCase();
 
       return {
         id: Date.now(),
@@ -1303,12 +1374,9 @@
       };
     }
 
-    function previewRecordModal() {
-      const data = collectFormData();
-      if(!data) return;
-
+    function buildPrintableHTML(data) {
       skywalkProfile = JSON.parse(localStorage.getItem('skywalk_single_profile')) || skywalkProfile;
-      let logoHtml = skywalkProfile.logo ? `<img src="${skywalkProfile.logo}" style="max-height: 60px; max-width: 180px; object-fit: contain;" class="mb-2">` : '';
+      let logoHtml = skywalkProfile.logo ? `<img src="${skywalkProfile.logo}" style="max-height: 60px; max-width: 180px; object-fit: contain; margin-bottom: 6px;">` : '';
       
       let contactLines = (skywalkProfile.contacts || []).map(c => `${c.person ? c.person + ': ' : ''}${c.phone}`).join(' | ');
       if(!contactLines) contactLines = '03014414126';
@@ -1317,108 +1385,108 @@
 
       let hotelsHtml = isOnlyTicket ? '' : data.hotels.map(h => `
         <tr>
-          <td class="fw-bold text-primary">${h.city}</td>
-          <td class="fw-bold">${h.name}</td>
-          <td>${h.distance}</td>
-          <td>${h.roomType}</td>
-          <td class="text-center fw-bold">${h.nights} NIGHTS</td>
+          <td style="font-weight:700; color:#2563EB;">${escapeHtmlSafe(h.city)}</td>
+          <td style="font-weight:700;">${escapeHtmlSafe(h.name)}</td>
+          <td>${escapeHtmlSafe(h.distance)}</td>
+          <td>${escapeHtmlSafe(h.roomType)}</td>
+          <td style="text-align:center; font-weight:700;">${escapeHtmlSafe(h.nights)} NIGHTS</td>
         </tr>
-      `).join('') || '<tr><td colspan="5" class="text-center text-muted">NO HOTELS</td></tr>';
+      `).join('') || '<tr><td colspan="5" style="text-align:center; color:#64748B;">NO HOTELS</td></tr>';
 
       let routesHtml = isOnlyTicket ? '' : (data.transportRoutes.length > 0 
-        ? data.transportRoutes.map(tr => `<tr><td class="fw-bold">${tr.route}</td><td><span class="badge bg-primary">${tr.vehicle}</span></td></tr>`).join('')
-        : '<tr><td colspan="2" class="text-center text-muted">NO TRANSPORT ROUTES SELECTED</td></tr>');
+        ? data.transportRoutes.map(tr => `<tr><td style="font-weight:700;">${escapeHtmlSafe(tr.route)}</td><td><span style="background:#2563EB; color:#FFF; padding:2px 8px; border-radius:4px; font-size:0.75rem; font-weight:700;">${escapeHtmlSafe(tr.vehicle)}</span></td></tr>`).join('')
+        : '<tr><td colspan="2" style="text-align:center; color:#64748B;">NO TRANSPORT ROUTES SELECTED</td></tr>');
 
       let ziyaratList = [];
       if(data.ziyaratMakkah) ziyaratList.push('MAKKAH ZIYARAT');
       if(data.ziyaratMadinah) ziyaratList.push('MADINAH ZIYARAT');
-      let ziyaratText = ziyaratList.length > 0 ? `${ziyaratList.join(' & ')} (${data.ziyaratNotes})` : 'NOT INCLUDED';
+      let ziyaratText = ziyaratList.length > 0 ? `${ziyaratList.join(' & ')} (${escapeHtmlSafe(data.ziyaratNotes)})` : 'NOT INCLUDED';
 
-      let vendorHtml = data.vendorExpenses.map(ve => `<tr><td>${ve.vendorName}</td><td class="text-end">PKR ${ve.cost.toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="2" class="text-center text-muted">NO VENDOR EXPENSES</td></tr>';
-      let paxHtml = data.passengers.map((p, i) => `<tr><td>${i+1}</td><td>${p.name}</td><td>${p.passport}</td><td>${p.expiry}</td></tr>`).join('') || '<tr><td colspan="4" class="text-center text-muted">NO PASSENGERS</td></tr>';
+      let vendorHtml = data.vendorExpenses.map(ve => `<tr><td>${escapeHtmlSafe(ve.vendorName)}</td><td style="text-align:right;">PKR ${ve.cost.toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="2" style="text-align:center; color:#64748B;">NO VENDOR EXPENSES</td></tr>';
+      let paxHtml = data.passengers.map((p, i) => `<tr><td>${i+1}</td><td>${escapeHtmlSafe(p.name)}</td><td>${escapeHtmlSafe(p.passport)}</td><td>${escapeHtmlSafe(p.expiry)}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center; color:#64748B;">NO PASSENGERS</td></tr>';
 
-      const modalBody = document.getElementById('printModalBody');
-      modalBody.innerHTML = `
-        <div class="p-4 border rounded-4 bg-white" style="font-size: 0.85rem; color: #000;">
-          <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+      let formattedTermsHtml = escapeHtmlSafe(data.terms || DEFAULT_TERMS_TEXT).replace(/
+/g, '<br>');
+
+      return `
+        <div style="padding: 20px; border: 1px solid #CBD5E1; border-radius: 12px; background: #FFFFFF; font-size: 0.85rem; color: #000000; font-family: 'Plus Jakarta Sans', sans-serif;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom: 2px solid #E2E8F0; padding-bottom: 14px; margin-bottom: 14px;">
             <div>
               ${logoHtml}
-              <h3 class="fw-extrabold text-primary mb-1">${skywalkProfile.name}</h3>
-              <p class="small text-muted mb-0">${skywalkProfile.address}</p>
-              <p class="small text-dark fw-bold mb-0">${contactLines}</p>
-              <p class="small text-muted mb-0">EMAIL: ${skywalkProfile.email}</p>
+              <h3 style="font-weight:800; color:#2563EB; margin:0 0 4px 0; font-size:1.3rem;">${escapeHtmlSafe(skywalkProfile.name)}</h3>
+              <p style="font-size:0.78rem; color:#475569; margin:0 0 2px 0;">${escapeHtmlSafe(skywalkProfile.address)}</p>
+              <p style="font-size:0.8rem; color:#0F172A; font-weight:700; margin:0 0 2px 0;">${escapeHtmlSafe(contactLines)}</p>
+              <p style="font-size:0.78rem; color:#475569; margin:0;">EMAIL: ${escapeHtmlSafe(skywalkProfile.email)}</p>
             </div>
-            <div class="text-end">
-              <h4 class="fw-bold text-dark mb-1">${data.type}</h4>
-              <p class="fw-bold text-primary mb-0">DOC #: ${data.docNum}</p>
-              <p class="small text-muted mb-0">ISSUE DATE: ${data.date}</p>
-              <p class="small text-danger fw-bold mb-0">VALID UNTIL: ${data.validUntilDate}</p>
-              <p class="small text-success fw-bold mb-0">TRAVEL DATE: ${data.travelDate}</p>
+            <div style="text-align:right;">
+              <h4 style="font-weight:800; color:#0F172A; margin:0 0 4px 0; font-size:1.15rem;">${escapeHtmlSafe(data.type)}</h4>
+              <p style="font-weight:700; color:#2563EB; margin:0 0 2px 0;">DOC #: ${escapeHtmlSafe(data.docNum)}</p>
+              <p style="font-size:0.78rem; color:#475569; margin:0 0 2px 0;">ISSUE DATE: ${escapeHtmlSafe(data.date)}</p>
+              <p style="font-size:0.78rem; color:#DC2626; font-weight:700; margin:0 0 2px 0;">VALID UNTIL: ${escapeHtmlSafe(data.validUntilDate)}</p>
+              <p style="font-size:0.78rem; color:#059669; font-weight:700; margin:0;">TRAVEL DATE: ${escapeHtmlSafe(data.travelDate)}</p>
             </div>
           </div>
 
-          <div class="row mb-3">
-            <div class="col-6">
-              <h6 class="fw-bold text-secondary small mb-1">CLIENT INFORMATION:</h6>
-              <p class="fw-bold mb-0">NAME: ${data.name}</p>
-              <p class="mb-0 text-muted">CONTACT: ${data.contact}</p>
+          <div style="display:flex; justify-content:space-between; margin-bottom: 14px; background:#F8FAFC; padding:10px 14px; border-radius:8px; border:1px solid #E2E8F0;">
+            <div>
+              <div style="font-weight:700; color:#64748B; font-size:0.72rem; margin-bottom:2px;">CLIENT INFORMATION:</div>
+              <div style="font-weight:800; font-size:0.9rem;">NAME: ${escapeHtmlSafe(data.name)}</div>
+              <div style="color:#334155; font-size:0.8rem;">CONTACT: ${escapeHtmlSafe(data.contact)}</div>
             </div>
-            <div class="col-6 text-end">
-              <h6 class="fw-bold text-secondary small mb-1">${isOnlyTicket ? 'TICKET DETAILS:' : 'PACKAGE DETAILS:'}</h6>
-              <p class="fw-bold mb-0">${data.pkgTitle}</p>
-              <p class="text-primary fw-bold mb-0">AIRLINE: ${data.airlineName} (${data.flightRouteSector})</p>
-              <p class="mb-0 text-muted">STATUS: ${data.leadStatus}</p>
+            <div style="text-align:right;">
+              <div style="font-weight:700; color:#64748B; font-size:0.72rem; margin-bottom:2px;">${isOnlyTicket ? 'TICKET DETAILS:' : 'PACKAGE DETAILS:'}</div>
+              <div style="font-weight:800; font-size:0.9rem;">${escapeHtmlSafe(data.pkgTitle)}</div>
+              <div style="color:#2563EB; font-weight:700; font-size:0.8rem;">AIRLINE: ${escapeHtmlSafe(data.airlineName)} (${escapeHtmlSafe(data.flightRouteSector)})</div>
+              <div style="color:#334155; font-size:0.78rem;">STATUS: ${escapeHtmlSafe(data.leadStatus)}</div>
             </div>
           </div>
 
           ${!isOnlyTicket ? `
-            <!-- HOTEL TABLE -->
-            <div class="mb-3">
-              <h6 class="fw-bold text-primary small mb-1">HOTEL ACCOMMODATION DETAILS:</h6>
-              <table class="table table-bordered table-sm mb-0">
-                <thead class="table-light"><tr><th>CITY</th><th>HOTEL NAME</th><th>DISTANCE</th><th>ROOM TYPE</th><th class="text-center">DURATION</th></tr></thead>
+            <div style="margin-bottom: 14px;">
+              <div style="font-weight:800; color:#2563EB; font-size:0.78rem; margin-bottom:4px;">HOTEL ACCOMMODATION DETAILS:</div>
+              <table class="table table-bordered table-sm mb-0" style="width:100%; border-collapse:collapse;">
+                <thead style="background:#F1F5F9;"><tr><th>CITY</th><th>HOTEL NAME</th><th>DISTANCE</th><th>ROOM TYPE</th><th style="text-align:center;">DURATION</th></tr></thead>
                 <tbody>${hotelsHtml}</tbody>
               </table>
             </div>
 
-            <!-- TRANSPORT ROUTES TABLE -->
-            <div class="mb-3">
-              <h6 class="fw-bold text-success small mb-1">TRANSPORT ROUTES & VEHICLES:</h6>
-              <table class="table table-bordered table-sm mb-0">
-                <thead class="table-light"><tr><th>TRAVELING ROUTE / SECTOR</th><th>ASSIGNED VEHICLE</th></tr></thead>
+            <div style="margin-bottom: 14px;">
+              <div style="font-weight:800; color:#059669; font-size:0.78rem; margin-bottom:4px;">TRANSPORT ROUTES & VEHICLES:</div>
+              <table class="table table-bordered table-sm mb-0" style="width:100%; border-collapse:collapse;">
+                <thead style="background:#F1F5F9;"><tr><th>TRAVELING ROUTE / SECTOR</th><th>ASSIGNED VEHICLE</th></tr></thead>
                 <tbody>${routesHtml}</tbody>
               </table>
-              <div class="p-2 border border-top-0 rounded-bottom bg-light">
-                <span class="fw-bold text-danger small">ZIYARAT: </span><span class="fw-bold text-dark small">${ziyaratText}</span>
+              <div style="padding:6px 10px; border:1px solid #DEE2E6; border-top:none; background:#F8FAFC;">
+                <span style="font-weight:800; color:#DC2626; font-size:0.78rem;">ZIYARAT: </span><span style="font-weight:700; color:#0F172A; font-size:0.78rem;">${ziyaratText}</span>
               </div>
             </div>
           ` : `
-            <div class="p-3 mb-3 bg-light border rounded-3 text-center">
-              <h5 class="fw-bold text-primary mb-1"><i class="bi bi-airplane-fill me-2"></i> AIR TICKET RESERVATION QUOTATION</h5>
-              <p class="small text-muted mb-0">AIRLINE: ${data.airlineName} | ROUTE: ${data.flightRouteSector} | TRAVEL DATE: ${data.travelDate}</p>
+            <div style="padding:12px; margin-bottom:14px; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; text-align:center;">
+              <div style="font-weight:800; color:#2563EB; font-size:1rem;">AIR TICKET RESERVATION QUOTATION</div>
+              <div style="font-size:0.8rem; color:#475569;">AIRLINE: ${escapeHtmlSafe(data.airlineName)} | ROUTE: ${escapeHtmlSafe(data.flightRouteSector)} | TRAVEL DATE: ${escapeHtmlSafe(data.travelDate)}</div>
             </div>
           `}
 
-          <div class="mb-3">
-            <h6 class="fw-bold text-secondary small mb-1">PASSENGER DETAILS:</h6>
-            <table class="table table-bordered table-sm mb-0">
-              <thead class="table-dark"><tr><th>#</th><th>PASSENGER NAME</th><th>PASSPORT NO</th><th>EXPIRY DATE</th></tr></thead>
+          <div style="margin-bottom: 14px;">
+            <div style="font-weight:800; color:#334155; font-size:0.78rem; margin-bottom:4px;">PASSENGER DETAILS:</div>
+            <table class="table table-bordered table-sm mb-0" style="width:100%; border-collapse:collapse;">
+              <thead style="background:#1E293B; color:#FFFFFF;"><tr><th>#</th><th>PASSENGER NAME</th><th>PASSPORT NO</th><th>EXPIRY DATE</th></tr></thead>
               <tbody>${paxHtml}</tbody>
             </table>
           </div>
 
           <div class="row mb-3">
-            <div class="col-md-7">
-              <h6 class="fw-bold text-secondary small mb-1">PRICING BREAKDOWN (RATES VALID UNTIL ${data.validUntilDate}):</h6>
-              <table class="table table-bordered table-sm mb-0">
-                <tr><td>ADULTS (${data.adults} X PKR ${data.rateAdult.toLocaleString()})</td><td class="text-end fw-bold">PKR ${(data.adults * data.rateAdult).toLocaleString()}</td></tr>
-                <tr><td>CHILDREN (${data.children} X PKR ${data.rateChild.toLocaleString()})</td><td class="text-end fw-bold">PKR ${(data.children * data.rateChild).toLocaleString()}</td></tr>
-                <tr><td>INFANTS (${data.infants} X PKR ${data.rateInfant.toLocaleString()})</td><td class="text-end fw-bold">PKR ${(data.infants * data.rateInfant).toLocaleString()}</td></tr>
-                <tr class="table-success fw-bold"><td>TOTAL AMOUNT</td><td class="text-end">PKR ${data.total.toLocaleString()}</td></tr>
+            <div class="col-12 col-md-7">
+              <div style="font-weight:800; color:#334155; font-size:0.78rem; margin-bottom:4px;">PRICING BREAKDOWN (RATES VALID UNTIL ${escapeHtmlSafe(data.validUntilDate)}):</div>
+              <table class="table table-bordered table-sm mb-0" style="width:100%; border-collapse:collapse;">
+                <tr><td>ADULTS (${data.adults} X PKR ${data.rateAdult.toLocaleString()})</td><td style="text-align:right; font-weight:700;">PKR ${(data.adults * data.rateAdult).toLocaleString()}</td></tr>
+                <tr><td>CHILDREN (${data.children} X PKR ${data.rateChild.toLocaleString()})</td><td style="text-align:right; font-weight:700;">PKR ${(data.children * data.rateChild).toLocaleString()}</td></tr>
+                <tr><td>INFANTS (${data.infants} X PKR ${data.rateInfant.toLocaleString()})</td><td style="text-align:right; font-weight:700;">PKR ${(data.infants * data.rateInfant).toLocaleString()}</td></tr>
+                <tr style="background:#DCFCE7; font-weight:800;"><td>TOTAL AMOUNT</td><td style="text-align:right;">PKR ${data.total.toLocaleString()}</td></tr>
               </table>
             </div>
             <div class="col-md-5 no-print">
-              <h6 class="fw-bold text-danger small mb-1">INTERNAL VENDOR COST:</h6>
+              <div style="font-weight:800; color:#DC2626; font-size:0.78rem; margin-bottom:4px;">INTERNAL VENDOR COST (HIDDEN ON PRINT):</div>
               <table class="table table-bordered table-sm mb-0">
                 <thead class="table-light"><tr><th>VENDOR</th><th class="text-end">COST</th></tr></thead>
                 <tbody>${vendorHtml}</tbody>
@@ -1426,20 +1494,39 @@
             </div>
           </div>
 
-          <div class="p-2 bg-light border rounded-3 mb-3">
-            <h6 class="fw-bold text-dark small mb-1">TERMS & CONDITIONS:</h6>
-            <p class="small mb-0 text-secondary" style="white-space: pre-line; font-size: 0.82rem;">${data.terms}</p>
+          <div class="terms-print-box" style="padding:12px; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; margin-bottom:18px;">
+            <div style="font-weight:800; color:#0F172A; font-size:0.82rem; margin-bottom:6px; border-bottom:1px solid #E2E8F0; padding-bottom:4px;">TERMS & CONDITIONS:</div>
+            <div style="color:#1E293B; font-size:0.78rem; line-height:1.55; font-weight:600;">${formattedTermsHtml}</div>
           </div>
 
-          <div class="d-flex justify-content-between pt-3 border-top">
-            <div><p class="small text-muted mb-0">AUTHORIZED SIGNATURE</p><div style="height: 35px; border-bottom: 1px solid #000; width: 170px;"></div></div>
-            <div class="text-end"><p class="small text-muted mb-0">CLIENT SIGNATURE</p><div style="height: 35px; border-bottom: 1px solid #000; width: 170px;"></div></div>
+          <div style="display:flex; justify-content:space-between; padding-top:16px; border-top:1px solid #CBD5E1;">
+            <div><p style="font-size:0.75rem; color:#475569; margin-bottom:25px;">AUTHORIZED SIGNATURE</p><div style="border-bottom:1px solid #000; width:170px;"></div></div>
+            <div style="text-align:right;"><p style="font-size:0.75rem; color:#475569; margin-bottom:25px;">CLIENT SIGNATURE</p><div style="border-bottom:1px solid #000; width:170px;"></div></div>
           </div>
         </div>
       `;
+    }
 
+    function previewRecordModal() {
+      const data = collectFormData();
+      if(!data) return;
+      document.getElementById('printModalBody').innerHTML = buildPrintableHTML(data);
       const prevModal = new bootstrap.Modal(document.getElementById('previewModal'));
       prevModal.show();
+    }
+
+    function printExistingRecord(id) {
+      const rec = crmRecords.find(r => r.id === id);
+      if(!rec) return;
+      document.getElementById('printModalBody').innerHTML = buildPrintableHTML(rec);
+      const prevModal = new bootstrap.Modal(document.getElementById('previewModal'));
+      prevModal.show();
+    }
+
+    function triggerOfficialPrint() {
+      setTimeout(() => {
+        window.print();
+      }, 200);
     }
 
     function saveRecord() {
@@ -1489,7 +1576,10 @@
           <td class="text-danger fw-bold">PKR ${r.totalExpenses.toLocaleString()}</td>
           <td class="text-success fw-bold">PKR ${r.netProfit.toLocaleString()}</td>
           <td><span class="badge bg-warning text-dark">${r.leadStatus}</span></td>
-          <td class="text-end pe-3"><button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteCRM(${r.id})"><i class="bi bi-trash"></i></button></td>
+          <td class="text-end pe-3">
+            <button class="btn btn-sm btn-outline-primary py-0 px-2 me-1" title="PRINT / PDF" onclick="printExistingRecord(${r.id})"><i class="bi bi-printer"></i></button>
+            <button class="btn btn-sm btn-outline-danger py-0 px-2" title="DELETE" onclick="deleteCRM(${r.id})"><i class="bi bi-trash"></i></button>
+          </td>
         </tr>
       `).join('');
     }
@@ -1604,7 +1694,7 @@
       if(confirm(`DELETE USER: ${uname}?`)) {
         systemUsers = systemUsers.filter(u => u.username !== uname);
         localStorage.setItem('skywalk_users', JSON.stringify(systemUsers));
-        logAudit(`DELETED USER: ${uname}`);
+        logAudit(`DELETE USER: ${uname}`);
         renderUsersTable();
       }
     }
@@ -1620,18 +1710,25 @@
       if(currentUser.password !== oldP) { errBox.innerText = "INCORRECT OLD PASSWORD!"; errBox.classList.remove('d-none'); return; }
       if(newP !== confP) { errBox.innerText = "PASSWORDS DO NOT MATCH!"; errBox.classList.remove('d-none'); return; }
 
+      systemUsers = JSON.parse(localStorage.getItem('skywalk_users')) || systemUsers;
       currentUser.password = newP;
       const targetUser = systemUsers.find(u => u.username === currentUser.username);
-      if(targetUser) targetUser.password = newP;
+      if(targetUser) {
+        targetUser.password = newP;
+      } else {
+        systemUsers.push(currentUser);
+      }
 
       localStorage.setItem('skywalk_users', JSON.stringify(systemUsers));
-      sessionStorage.setItem('skywalk_current_user', JSON.stringify(currentUser));
       logAudit(`PASSWORD CHANGED FOR ${currentUser.username}`);
       document.getElementById('cpOldPass').value = '';
       document.getElementById('cpNewPass').value = '';
       document.getElementById('cpConfirmPass').value = '';
       bootstrap.Modal.getInstance(document.getElementById('changePasswordModal')).hide();
-      alert("PASSWORD UPDATED!");
+      
+      alert("PASSWORD UPDATED SUCCESSFULLY! PLEASE LOG IN AGAIN WITH YOUR NEW PASSWORD.");
+      sessionStorage.removeItem('skywalk_current_user');
+      location.reload();
     }
 
     document.getElementById('quoteDate').valueAsDate = new Date();
@@ -1647,6 +1744,7 @@
     autoGenDocNum();
     addVendorExpenseRow();
     addFormPassengerRow();
+    loadDefaultTermsIntoForm();
   </script>
 </body>
 </html>
